@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        {# SEO Meta Tags #}
+        <title>{% block title %}QueridoHijo - Cuidadores Verificados para Personas Mayores | Ayuda a Domicilio{% endblock %}</title>
+        <meta name="description" content="{% block meta_description %}Encuentra cuidadores profesionales verificados para el cuidado de personas mayores en España. Ayuda a domicilio, compañía, asistencia nocturna. Primera reunión gratuita. Pago seguro.{% endblock %}">
+        <meta name="keywords" content="{% block meta_keywords %}cuidadores personas mayores, ayuda domicilio ancianos, cuidado ancianos España, encontrar cuidador, asistencia personas mayores, cuidadores verificados, ayuda tercera edad, compañía ancianos{% endblock %}">
+        <meta name="author" content="QueridoHijo">
+        <meta name="robots" content="index, follow">
+        <link rel="canonical" href="{% block canonical %}{{ app.request.schemeAndHttpHost ~ app.request.requestUri }}{% endblock %}">
+
+        {# Open Graph / Facebook #}
+        <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+        <meta property="og:url" content="{{ app.request.schemeAndHttpHost ~ app.request.requestUri }}">
+        <meta property="og:title" content="{% block og_title %}QueridoHijo - Cuidadores Verificados para Personas Mayores{% endblock %}">
+        <meta property="og:description" content="{% block og_description %}Encuentra cuidadores profesionales verificados para el cuidado de personas mayores en España. Primera reunión gratuita. Pago seguro.{% endblock %}">
+        <meta property="og:image" content="{% block og_image %}{{ app.request.schemeAndHttpHost }}/image/hero-1024w.webp{% endblock %}">
+        <meta property="og:locale" content="es_ES">
+        <meta property="og:site_name" content="QueridoHijo">
+
+        {# Twitter Card #}
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:url" content="{{ app.request.schemeAndHttpHost ~ app.request.requestUri }}">
+        <meta name="twitter:title" content="{% block twitter_title %}QueridoHijo - Cuidadores Verificados para Personas Mayores{% endblock %}">
+        <meta name="twitter:description" content="{% block twitter_description %}Encuentra cuidadores profesionales verificados para el cuidado de personas mayores en España. Primera reunión gratuita.{% endblock %}">
+        <meta name="twitter:image" content="{% block twitter_image %}{{ app.request.schemeAndHttpHost }}/image/hero-1024w.webp{% endblock %}">
+
+        {# Favicon #}
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>👵</text></svg>">
+
+        {# Preload critical CSS for faster LCP #}
+        <link rel="preload" href="{{ asset('build/app.css') }}" as="style">
+
+        {% block stylesheets %}
+            <link rel="stylesheet" href="{{ asset('build/app.css') }}">
+        {% endblock %}
+
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}
+        {# Schema.org JSON-LD #}
+        {% block schema_org %}
+        <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "LocalBusiness",
+            "name": "QueridoHijo",
+            "description": "Plataforma de confianza para encontrar cuidadores verificados para personas mayores en España",
+            "url": "{{ app.request.schemeAndHttpHost }}",
+            "logo": "{{ app.request.schemeAndHttpHost }}/image/hero-1024w.webp",
+            "image": "{{ app.request.schemeAndHttpHost }}/image/hero-1920w.webp",
+            "priceRange": "€€",
+            "areaServed": {
+                "@type": "Country",
+                "name": "España"
+            },
+            "serviceType": ["Cuidado de personas mayores", "Ayuda a domicilio", "Compañía para ancianos", "Asistencia nocturna"],
+            "aggregateRating": {
+                "@type": "AggregateRating",
+                "ratingValue": "4.8",
+                "reviewCount": "156"
+            }
+        }
+        </script>
+        {% endblock %}
+    </head>
+    <body class="antialiased overflow-x-hidden">
+        {% block body %}{% endblock %}
+    </body>
+</html>

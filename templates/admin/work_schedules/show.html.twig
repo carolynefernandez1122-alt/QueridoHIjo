@@ -1,0 +1,322 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Planificación #{{ workSchedule.id }}{% endblock %}
+
+{% block breadcrumb %}
+    <span class="text-gray-400">Colaboraciones</span>
+    <span class="text-gray-400 mx-2">/</span>
+    <a href="{{ path('admin_work_schedules') }}" class="text-gray-400 hover:text-orange-600">Planificaciones</a>
+    <span class="text-gray-400 mx-2">/</span>
+    <span class="font-medium text-orange-600">#{{ workSchedule.id }}</span>
+{% endblock %}
+
+{% block body %}
+<div class="space-y-6">
+    <!-- Header with actions -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Planificación #{{ workSchedule.id }}</h1>
+            <p class="text-gray-600 mt-1">
+                {% if workSchedule.status == 'proposed' %}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        Propuesto
+                    </span>
+                {% elseif workSchedule.status == 'modified' %}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                        Modificado
+                    </span>
+                {% elseif workSchedule.status == 'confirmed' %}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                        Confirmado
+                    </span>
+                {% elseif workSchedule.status == 'rejected' %}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                        Rechazado
+                    </span>
+                {% endif %}
+            </p>
+        </div>
+
+        <form method="post" action="{{ path('admin_work_schedule_delete', {id: workSchedule.id}) }}" class="inline" onsubmit="return confirm('¿Estás seguro de que deseas eliminar esta planificación?')">
+            <button
+                type="submit"
+                class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition font-medium"
+            >
+                🗑 Eliminar
+            </button>
+        </form>
+    </div>
+
+    <!-- Main Info Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Famille Info -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Familia</h3>
+            </div>
+            <div class="px-6 py-4 space-y-4">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Nombre completo</p>
+                    <p class="text-gray-900">{{ workSchedule.family.fullName }}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Email</p>
+                    <p class="text-gray-900">{{ workSchedule.family.email }}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Teléfono</p>
+                    <p class="text-gray-900">{{ workSchedule.family.phone ?? '-' }}</p>
+                </div>
+                {% if workSchedule.familyMessage %}
+                    <div class="pt-3 border-t">
+                        <p class="text-sm font-medium text-gray-600">Mensaje de la familia</p>
+                        <p class="text-gray-900 mt-1">{{ workSchedule.familyMessage }}</p>
+                    </div>
+                {% endif %}
+                <div class="pt-3 border-t">
+                    <a
+                        href="{{ path('admin_family_show', {id: workSchedule.family.id}) }}"
+                        class="text-orange-600 hover:text-orange-900 font-medium text-sm"
+                    >
+                        Ver perfil completo →
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cuidador Info -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Cuidador</h3>
+            </div>
+            <div class="px-6 py-4 space-y-4">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Nombre completo</p>
+                    <p class="text-gray-900">{{ workSchedule.caregiver.fullName }}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Email</p>
+                    <p class="text-gray-900">{{ workSchedule.caregiver.email }}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Teléfono</p>
+                    <p class="text-gray-900">{{ workSchedule.caregiver.phone ?? '-' }}</p>
+                </div>
+                {% if workSchedule.caregiverMessage %}
+                    <div class="pt-3 border-t">
+                        <p class="text-sm font-medium text-gray-600">Mensaje del cuidador</p>
+                        <p class="text-gray-900 mt-1">{{ workSchedule.caregiverMessage }}</p>
+                    </div>
+                {% endif %}
+                <div class="pt-3 border-t">
+                    <a
+                        href="{{ path('admin_caregiver_show', {id: workSchedule.caregiver.id}) }}"
+                        class="text-orange-600 hover:text-orange-900 font-medium text-sm"
+                    >
+                        Ver perfil completo →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Planning Info -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">Información de la planificación</h3>
+        </div>
+        <div class="px-6 py-4 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Fecha de inicio</p>
+                    <p class="text-gray-900">{{ workSchedule.startDate|date('d/m/Y') }}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Creado el</p>
+                    <p class="text-gray-900">{{ workSchedule.createdAt|date('d/m/Y à H:i') }}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Modificado el</p>
+                    <p class="text-gray-900">{{ workSchedule.updatedAt|date('d/m/Y à H:i') }}</p>
+                </div>
+            </div>
+            {% if workSchedule.nextReviewDate %}
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Próxima revisión</p>
+                    <p class="text-gray-900">{{ workSchedule.nextReviewDate|date('d/m/Y') }}</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Weekly Schedule -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">Horarios semanales</h3>
+        </div>
+        <div class="px-6 py-4">
+            {% set scheduleData = workSchedule.schedule %}
+            {% set schedule = scheduleData.weekly is defined ? scheduleData.weekly : scheduleData %}
+            {% set days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] %}
+            {% set dayLabels = {'monday': 'Lundi', 'tuesday': 'Mardi', 'wednesday': 'Mercredi', 'thursday': 'Jeudi', 'friday': 'Vendredi', 'saturday': 'Samedi', 'sunday': 'Dimanche'} %}
+
+            {% set hasSchedule = false %}
+            {% for day in days %}
+                {% if schedule[day] is defined and schedule[day]|length > 0 %}
+                    {% set hasSchedule = true %}
+                {% endif %}
+            {% endfor %}
+
+            {% if hasSchedule %}
+                <div class="space-y-3">
+                    {% for day in days %}
+                        {% if schedule[day] is defined and schedule[day]|length > 0 %}
+                            <div class="flex items-start gap-4 p-3 bg-gray-50 rounded-lg">
+                                <div class="w-24 flex-shrink-0">
+                                    <span class="font-semibold text-gray-900">{{ dayLabels[day] }}</span>
+                                </div>
+                                <div class="flex-1 flex flex-wrap gap-2">
+                                    {% for slotKey, slot in schedule[day] %}
+                                        <span class="inline-flex items-center px-3 py-1 rounded text-sm font-medium bg-purple-100 text-purple-800">
+                                            {{ slot.startTime }} - {{ slot.endTime }}
+                                            {% if slot.hours is defined %}
+                                                <span class="ml-2 text-xs text-purple-600">({{ slot.hours }}h)</span>
+                                            {% endif %}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-8 text-gray-500">
+                    <svg class="w-12 h-12 mx-auto mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    <p>Ningún horario semanal definido</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Caregiver Modifications (if any) -->
+    {% if workSchedule.caregiverModifications %}
+        {% set modificationsData = workSchedule.caregiverModifications %}
+        {% set modifications = modificationsData.weekly is defined ? modificationsData.weekly : modificationsData %}
+
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Modificaciones propuestas por el cuidador</h3>
+            </div>
+            <div class="px-6 py-4">
+                <div class="space-y-3">
+                    {% for day in days %}
+                        {% if modifications[day] is defined and modifications[day]|length > 0 %}
+                            <div class="flex items-start gap-4 p-3 bg-yellow-50 rounded-lg">
+                                <div class="w-24 flex-shrink-0">
+                                    <span class="font-semibold text-gray-900">{{ dayLabels[day] }}</span>
+                                </div>
+                                <div class="flex-1 flex flex-wrap gap-2">
+                                    {% for slotKey, slot in modifications[day] %}
+                                        <span class="inline-flex items-center px-3 py-1 rounded text-sm font-medium bg-yellow-200 text-yellow-900">
+                                            {{ slot.startTime }} - {{ slot.endTime }}
+                                            {% if slot.hours is defined %}
+                                                <span class="ml-2 text-xs">({{ slot.hours }}h)</span>
+                                            {% endif %}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- History -->
+    {% if workSchedule.history %}
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Historial de acciones</h3>
+            </div>
+            <div class="px-6 py-4">
+                <div class="space-y-3">
+                    {% for entry in workSchedule.history|reverse %}
+                        <div class="flex gap-4 p-3 bg-gray-50 rounded-lg">
+                            <div class="flex-shrink-0">
+                                {% if entry.action == 'proposed' %}
+                                    <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-800">
+                                        Propuesto
+                                    </span>
+                                {% elseif entry.action == 'modified' %}
+                                    <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-yellow-100 text-yellow-800">
+                                        Modificado
+                                    </span>
+                                {% elseif entry.action == 'accepted' %}
+                                    <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-green-100 text-green-800">
+                                        Aceptado
+                                    </span>
+                                {% elseif entry.action == 'rejected' %}
+                                    <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-red-100 text-red-800">
+                                        Rechazado
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm text-gray-900">
+                                    <span class="font-medium">{{ entry.actor ?? entry.by ?? 'Usuario' }}</span>
+                                    {{ entry.message ?? '' }}
+                                </p>
+                                <p class="text-xs text-gray-500 mt-1">{{ entry.timestamp|date('d/m/Y à H:i') }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Status Change -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">Cambiar el estado</h3>
+        </div>
+        <div class="px-6 py-4">
+            <form method="post" action="{{ path('admin_work_schedule_change_status', {id: workSchedule.id}) }}">
+                <div class="flex items-end gap-4">
+                    <div class="flex-1">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nuevo estado</label>
+                        <select
+                            name="status"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                        >
+                            <option value="proposed" {{ workSchedule.status == 'proposed' ? 'selected' : '' }}>Propuesto</option>
+                            <option value="modified" {{ workSchedule.status == 'modified' ? 'selected' : '' }}>Modificado</option>
+                            <option value="confirmed" {{ workSchedule.status == 'confirmed' ? 'selected' : '' }}>Confirmado</option>
+                            <option value="rejected" {{ workSchedule.status == 'rejected' ? 'selected' : '' }}>Rechazado</option>
+                        </select>
+                    </div>
+                    <button
+                        type="submit"
+                        class="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition font-medium"
+                    >
+                        Actualizar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Back Button -->
+    <div>
+        <a
+            href="{{ path('admin_work_schedules') }}"
+            class="inline-flex items-center px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium"
+        >
+            ← Volver a la lista
+        </a>
+    </div>
+</div>
+{% endblock %}

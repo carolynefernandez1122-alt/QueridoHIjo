@@ -1,0 +1,226 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block breadcrumb %}
+    <span class="font-medium text-orange-600">Dashboard</span>
+{% endblock %}
+
+{% block body %}
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+        <p class="text-gray-600 mt-1">Vue d'ensemble de la plateforme QueridoHijo</p>
+    </div>
+
+    <!-- Stats Cards Row 1 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Total Users -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Utilisateurs totaux</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ stats.totalUsers }}</p>
+                    <p class="text-xs text-gray-500 mt-1">{{ stats.totalFamilies }} familles + {{ stats.totalCaregivers }} cuidadores</p>
+                </div>
+                <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Users This Week -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Nouveaux cette semaine</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ stats.newUsersThisWeek }}</p>
+                    <p class="text-xs text-green-600 mt-1">+{{ stats.newUsersToday }} aujourd'hui</p>
+                </div>
+                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Verification -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">En attente de vérification</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ stats.pendingVerification }}</p>
+                    <p class="text-xs text-amber-600 mt-1">Cuidadores à vérifier</p>
+                </div>
+                <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Collaborations -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Collaborations actives</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ stats.activeCollaborations }}</p>
+                    <p class="text-xs text-blue-600 mt-1">Taux: {{ stats.conversionRate }}%</p>
+                </div>
+                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards Row 2 -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Pending Requests -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Demandes en attente</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ stats.pendingRequests }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmed Schedules -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Plannings confirmés</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ stats.confirmedSchedules }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Negotiating Schedules -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">En négociation</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ stats.negotiatingSchedules }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Recent Users -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Derniers inscrits</h3>
+            </div>
+            <div class="divide-y divide-gray-200">
+                {% for user in recentUsers %}
+                    <div class="px-6 py-4 hover:bg-gray-50">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center font-semibold text-orange-700">
+                                    {{ user.firstName|first|upper }}{{ user.lastName|first|upper }}
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900">{{ user.fullName }}</p>
+                                    <p class="text-sm text-gray-500">{{ user.email }}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                {% set isCaregiver = user.roles|filter(role => role == 'ROLE_CAREGIVER')|length > 0 %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                    {{ isCaregiver ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800' }}">
+                                    {{ isCaregiver ? 'Cuidador' : 'Familia' }}
+                                </span>
+                                <p class="text-xs text-gray-500 mt-1">{{ user.createdAt|date('d/m/Y H:i') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="px-6 py-8 text-center text-gray-500">
+                        Aucun utilisateur récent
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recent Work Schedules -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Derniers plannings</h3>
+            </div>
+            <div class="divide-y divide-gray-200">
+                {% for schedule in recentWorkSchedules %}
+                    <div class="px-6 py-4 hover:bg-gray-50">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium text-gray-900">
+                                    {{ schedule.family.fullName }} → {{ schedule.caregiver.fullName }}
+                                </p>
+                                <p class="text-sm text-gray-500">
+                                    {% if schedule.startDate %}
+                                        Début: {{ schedule.startDate|date('d/m/Y') }}
+                                    {% else %}
+                                        Planning hebdomadaire
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                {% if schedule.status == 'proposed' %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                        Proposé
+                                    </span>
+                                {% elseif schedule.status == 'modified' %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                        Modifié
+                                    </span>
+                                {% elseif schedule.status == 'confirmed' %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        Confirmé
+                                    </span>
+                                {% elseif schedule.status == 'rejected' %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                        Rejeté
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                        {{ schedule.status }}
+                                    </span>
+                                {% endif %}
+                                <p class="text-xs text-gray-500 mt-1">{{ schedule.createdAt|date('d/m/Y H:i') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="px-6 py-8 text-center text-gray-500">
+                        Aucun planning récent
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

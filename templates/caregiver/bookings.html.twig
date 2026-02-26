@@ -1,0 +1,473 @@
+{% extends 'caregiver/base_dashboard.html.twig' %}
+
+{% block content %}
+<div x-data="bookingsData()">
+    <!-- Modal de confirmación para aceptar -->
+    <div x-show="showAcceptModal"
+         x-cloak
+         @click.self="showAcceptModal = false"
+         @keydown.escape.window="showAcceptModal = false"
+         style="background-color: rgba(0, 0, 0, 0.5);"
+         class="fixed inset-0 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+            <div class="bg-green-600 text-white px-6 py-4 rounded-t-lg">
+                <h3 class="text-lg font-bold">✓ Confirmar Aceptación</h3>
+            </div>
+            <div class="p-6">
+                <p class="text-gray-700 mb-4">¿Estás seguro de que quieres aceptar esta propuesta?</p>
+                <p class="text-sm text-gray-600 bg-green-50 border border-green-200 rounded p-3">
+                    Al aceptar, se confirmará el planning semanal y la familia será notificada.
+                </p>
+            </div>
+            <div class="bg-gray-50 px-6 py-4 rounded-b-lg flex justify-end gap-3">
+                <button @click="showAcceptModal = false"
+                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                    Cancelar
+                </button>
+                <button @click="confirmAcceptProposal()"
+                        class="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700">
+                    ✓ Sí, aceptar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación para rechazar -->
+    <div x-show="showRejectModal"
+         x-cloak
+         @click.self="showRejectModal = false"
+         @keydown.escape.window="showRejectModal = false"
+         style="background-color: rgba(0, 0, 0, 0.5);"
+         class="fixed inset-0 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+            <div class="bg-red-600 text-white px-6 py-4 rounded-t-lg">
+                <h3 class="text-lg font-bold">✗ Confirmar Rechazo</h3>
+            </div>
+            <div class="p-6">
+                <p class="text-gray-700 mb-4">¿Por qué rechazas esta propuesta?</p>
+                <textarea x-model="rejectReason"
+                          rows="3"
+                          placeholder="Motivo del rechazo (opcional)"
+                          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500"></textarea>
+            </div>
+            <div class="bg-gray-50 px-6 py-4 rounded-b-lg flex justify-end gap-3">
+                <button @click="showRejectModal = false"
+                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                    Cancelar
+                </button>
+                <button @click="confirmRejectProposal()"
+                        class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700">
+                    ✗ Sí, rechazar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-4 sm:mb-6">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">📋 Mis Reservas</h1>
+        <p class="text-sm sm:text-base text-gray-600 mt-1">Propuestas pendientes y plannings confirmados</p>
+    </div>
+
+<!-- Propuestas pendientes -->
+{% if pendingProposals|length > 0 %}
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
+    <div class="flex items-center justify-between mb-3 sm:mb-4">
+        <h2 class="text-lg sm:text-xl font-bold text-gray-900">📬 Propuestas de Trabajo Pendientes</h2>
+        <span class="px-2 sm:px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-bold rounded-full">{{ pendingProposals|length }}</span>
+    </div>
+    <div class="space-y-3 sm:space-y-4">
+        {% for workSchedule in pendingProposals %}
+        {% set family = workSchedule.family %}
+        <div class="border-l-4 border-yellow-500 pl-3 sm:pl-4 py-3 sm:py-4 bg-yellow-50 rounded-lg">
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 sm:gap-0 mb-3">
+                <div class="flex-1">
+                    <div class="font-bold text-gray-900 text-base sm:text-lg">{{ family.firstName }} {{ family.lastName }}</div>
+                    <div class="text-xs sm:text-sm text-gray-600 mt-1">
+                        <span class="font-medium">📍</span> {{ family.address }}, {{ family.city }}
+                    </div>
+                    <div class="text-xs sm:text-sm text-gray-600 mt-1">
+                        <span class="font-medium">🗓️ Fecha inicio:</span> {{ workSchedule.startDate|date('d/m/Y') }}
+                    </div>
+                    {% if workSchedule.familyMessage %}
+                    <div class="text-xs sm:text-sm text-gray-600 mt-2 italic">
+                        <span class="font-medium">📝 Mensaje:</span> {{ workSchedule.familyMessage }}
+                    </div>
+                    {% endif %}
+                </div>
+                <span class="px-2 sm:px-3 py-1 bg-yellow-600 text-white text-xs rounded-full font-medium self-start sm:self-auto">Pendiente</span>
+            </div>
+
+            <!-- Detalles según tipo de trabajo -->
+            <div class="mt-3 bg-white rounded-lg p-3 border border-yellow-200">
+                {% if workSchedule.workMode == 'live-in' %}
+                    {# Trabajo interno (24/7) #}
+                    <div class="text-xs sm:text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                        <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded text-xs font-bold">🏠 Trabajo Interno</span>
+                        <span class="text-gray-500 font-normal">Servicio 24/7 con alojamiento</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-blue-50 rounded p-3 border border-blue-200">
+                            <div class="text-xs font-semibold text-gray-600 mb-1">💰 Tarifa Mensual</div>
+                            <div class="text-lg font-bold text-gray-900">{{ workSchedule.agreedRate }}€/mes</div>
+                        </div>
+                        <div class="bg-green-50 rounded p-3 border border-green-200">
+                            <div class="text-xs font-semibold text-gray-600 mb-1">📅 Días Libres</div>
+                            <div class="text-sm font-bold text-gray-900">{{ workSchedule.daysOff }}</div>
+                        </div>
+                    </div>
+                    {% if workSchedule.accommodationDetails %}
+                    <div class="mt-3 bg-purple-50 rounded p-3 border border-purple-200">
+                        <div class="text-xs font-semibold text-gray-700 mb-2">🏡 Alojamiento Incluido:</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                            <div class="flex items-center gap-1">
+                                {% if workSchedule.accommodationDetails.privateRoom %}
+                                    <span class="text-green-600 font-bold">✓</span>
+                                    <span class="text-gray-700">Habitación privada</span>
+                                {% else %}
+                                    <span class="text-red-600 font-bold">✗</span>
+                                    <span class="text-gray-500">Habitación privada</span>
+                                {% endif %}
+                            </div>
+                            <div class="flex items-center gap-1">
+                                {% if workSchedule.accommodationDetails.privateBathroom %}
+                                    <span class="text-green-600 font-bold">✓</span>
+                                    <span class="text-gray-700">Baño privado</span>
+                                {% else %}
+                                    <span class="text-red-600 font-bold">✗</span>
+                                    <span class="text-gray-500">Baño privado</span>
+                                {% endif %}
+                            </div>
+                            <div class="flex items-center gap-1">
+                                {% if workSchedule.accommodationDetails.mealsIncluded %}
+                                    <span class="text-green-600 font-bold">✓</span>
+                                    <span class="text-gray-700">Comidas incluidas</span>
+                                {% else %}
+                                    <span class="text-red-600 font-bold">✗</span>
+                                    <span class="text-gray-500">Comidas incluidas</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    {# Trabajo por horas #}
+                    <div class="text-xs sm:text-sm font-semibold text-gray-700 mb-2">⏰ Horarios propuestos por la familia:</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                        {% set daysLabels = {
+                            'monday': 'Lunes',
+                            'tuesday': 'Martes',
+                            'wednesday': 'Miércoles',
+                            'thursday': 'Jueves',
+                            'friday': 'Viernes',
+                            'saturday': 'Sábado',
+                            'sunday': 'Domingo'
+                        } %}
+                        {% set slotLabels = {
+                            'morning': 'Mañana',
+                            'afternoon': 'Tarde',
+                            'evening': 'Noche',
+                            'night': 'Madrugada'
+                        } %}
+                        {% if workSchedule.schedule.weekly is defined %}
+                            {% for day, slots in workSchedule.schedule.weekly %}
+                                {% if slots is iterable and slots|length > 0 %}
+                                <div class="bg-blue-50 rounded p-2 border border-blue-200">
+                                    <div class="font-semibold text-xs sm:text-sm text-gray-700">{{ daysLabels[day] }}</div>
+                                    <div class="text-[10px] sm:text-xs text-gray-600 mt-1">
+                                        {% for slot in slots %}
+                                            {% if slot is iterable and slot.startTime is defined %}
+                                                <div class="mt-0.5 flex items-center gap-1">
+                                                    <svg class="w-3 h-3 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                                                    </svg>
+                                                    <span class="font-medium">{{ slot.startTime }} - {{ slot.endTime }}</span>
+                                                </div>
+                                            {% else %}
+                                                <div class="mt-0.5">{{ slotLabels[slot] }}</div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="mt-3 flex flex-col sm:flex-row gap-2">
+                <button @click="acceptProposal({{ workSchedule.id }})"
+                        class="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition-colors">
+                    ✓ Aceptar propuesta
+                </button>
+                <a href="{{ path('app_caregiver_messages', {familyId: workSchedule.family.id}) }}"
+                   class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors text-center">
+                    💬 Enviar mensaje
+                </a>
+                <button @click="rejectProposal({{ workSchedule.id }})"
+                        class="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition-colors">
+                    ✗ Rechazar
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<div class="bg-blue-50 border border-blue-200 rounded-lg p-4 sm:p-6 mb-4 sm:mb-6">
+    <div class="flex gap-3">
+        <svg class="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+        </svg>
+        <div class="flex-1">
+            <p class="text-sm text-blue-800 font-medium">No tienes propuestas pendientes</p>
+            <p class="text-sm text-blue-700 mt-1">Las familias te enviarán propuestas de trabajo basadas en tu disponibilidad</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Plannings semanales confirmados -->
+{% if confirmedSchedules|length > 0 %}
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
+    <h2 class="text-lg sm:text-xl font-bold text-gray-900 mb-3 sm:mb-4">📅 Plannings Semanales Confirmados</h2>
+    <div class="space-y-3 sm:space-y-4">
+        {% for workSchedule in confirmedSchedules %}
+        {% set family = workSchedule.family %}
+        <div class="border-l-4 border-primary-500 pl-3 sm:pl-4 py-3 sm:py-4 bg-primary-50 rounded-lg">
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 sm:gap-0 mb-3">
+                <div class="flex-1">
+                    <div class="font-bold text-gray-900 text-base sm:text-lg">{{ family.firstName }} {{ family.lastName }}</div>
+                    <div class="text-xs sm:text-sm text-gray-600 mt-1">
+                        <span class="font-medium">📍</span> {{ family.address }}, {{ family.city }}
+                    </div>
+                    {% if workSchedule.startDate %}
+                    <div class="text-xs sm:text-sm text-gray-600 mt-1">
+                        <span class="font-medium">🗓️ Inicio:</span> {{ workSchedule.startDate|date('d/m/Y') }}
+                    </div>
+                    {% endif %}
+                </div>
+                <span class="px-2 sm:px-3 py-1 bg-green-600 text-white text-xs rounded-full font-medium self-start sm:self-auto">Confirmado</span>
+            </div>
+
+            <!-- Detalles según tipo de trabajo -->
+            <div class="mt-3">
+                {% if workSchedule.workMode == 'live-in' %}
+                    {# Trabajo interno (24/7) #}
+                    <div class="text-xs sm:text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                        <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded text-xs font-bold">🏠 Trabajo Interno</span>
+                        <span class="text-gray-500 font-normal">Servicio 24/7 con alojamiento</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-blue-50 rounded p-3 border border-blue-200">
+                            <div class="text-xs font-semibold text-gray-600 mb-1">💰 Tarifa Mensual</div>
+                            <div class="text-lg font-bold text-gray-900">{{ workSchedule.agreedRate }}€/mes</div>
+                        </div>
+                        <div class="bg-green-50 rounded p-3 border border-green-200">
+                            <div class="text-xs font-semibold text-gray-600 mb-1">📅 Días Libres</div>
+                            <div class="text-sm font-bold text-gray-900">{{ workSchedule.daysOff }}</div>
+                        </div>
+                    </div>
+                    {% if workSchedule.accommodationDetails %}
+                    <div class="mt-3 bg-purple-50 rounded p-3 border border-purple-200">
+                        <div class="text-xs font-semibold text-gray-700 mb-2">🏡 Alojamiento Incluido:</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                            <div class="flex items-center gap-1">
+                                {% if workSchedule.accommodationDetails.privateRoom %}
+                                    <span class="text-green-600 font-bold">✓</span>
+                                    <span class="text-gray-700">Habitación privada</span>
+                                {% else %}
+                                    <span class="text-red-600 font-bold">✗</span>
+                                    <span class="text-gray-500">Habitación privada</span>
+                                {% endif %}
+                            </div>
+                            <div class="flex items-center gap-1">
+                                {% if workSchedule.accommodationDetails.privateBathroom %}
+                                    <span class="text-green-600 font-bold">✓</span>
+                                    <span class="text-gray-700">Baño privado</span>
+                                {% else %}
+                                    <span class="text-red-600 font-bold">✗</span>
+                                    <span class="text-gray-500">Baño privado</span>
+                                {% endif %}
+                            </div>
+                            <div class="flex items-center gap-1">
+                                {% if workSchedule.accommodationDetails.mealsIncluded %}
+                                    <span class="text-green-600 font-bold">✓</span>
+                                    <span class="text-gray-700">Comidas incluidas</span>
+                                {% else %}
+                                    <span class="text-red-600 font-bold">✗</span>
+                                    <span class="text-gray-500">Comidas incluidas</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    {# Trabajo por horas #}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                        {% set daysLabels = {
+                            'monday': 'Lunes',
+                            'tuesday': 'Martes',
+                            'wednesday': 'Miércoles',
+                            'thursday': 'Jueves',
+                            'friday': 'Viernes',
+                            'saturday': 'Sábado',
+                            'sunday': 'Domingo'
+                        } %}
+                        {% set slotLabels = {
+                            'morning': 'Mañana',
+                            'afternoon': 'Tarde',
+                            'evening': 'Noche',
+                            'night': 'Madrugada'
+                        } %}
+                        {% if workSchedule.schedule.weekly is defined %}
+                            {% for day, slots in workSchedule.schedule.weekly %}
+                                {% if slots is iterable and slots|length > 0 %}
+                                <div class="bg-white rounded p-2 border border-gray-200">
+                                    <div class="font-semibold text-xs sm:text-sm text-gray-700">{{ daysLabels[day] }}</div>
+                                    <div class="text-[10px] sm:text-xs text-gray-600 mt-1">
+                                        {% for slot in slots %}
+                                            {% if slot is iterable and slot.startTime is defined %}
+                                                <div class="mt-0.5 flex items-center gap-1">
+                                                    <svg class="w-3 h-3 text-primary-600" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                                                    </svg>
+                                                    <span class="font-medium">{{ slot.startTime }} - {{ slot.endTime }}</span>
+                                                </div>
+                                            {% else %}
+                                                <div class="mt-0.5">{{ slotLabels[slot] }}</div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mt-3">
+                <a href="{{ path('app_schedule_confirmed', {workScheduleId: workSchedule.id}) }}"
+                   class="inline-block text-xs sm:text-sm text-primary-600 hover:text-primary-700 font-medium">
+                    Ver detalles completos →
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+{% include 'caregiver/_partials/dashboard_script.js.twig' %}
+
+<script>
+function bookingsData() {
+    return {
+        showAcceptModal: false,
+        showRejectModal: false,
+        currentProposalId: null,
+        rejectReason: '',
+
+        acceptProposal(workScheduleId) {
+            this.currentProposalId = workScheduleId;
+            this.showAcceptModal = true;
+        },
+
+        async confirmAcceptProposal() {
+            try {
+                const response = await fetch(`/api/caregiver/proposal/${this.currentProposalId}/accept`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Error al aceptar la propuesta');
+                }
+
+                this.showAcceptModal = false;
+
+                window.dispatchEvent(new CustomEvent('show-toast', {
+                    detail: {
+                        message: '✅ Propuesta aceptada con éxito',
+                        type: 'success'
+                    }
+                }));
+
+                setTimeout(() => window.location.reload(), 1000);
+
+            } catch (error) {
+                console.error('Error:', error);
+                this.showAcceptModal = false;
+                window.dispatchEvent(new CustomEvent('show-toast', {
+                    detail: {
+                        message: `Error: ${error.message}`,
+                        type: 'error'
+                    }
+                }));
+            }
+        },
+
+        rejectProposal(workScheduleId) {
+            this.currentProposalId = workScheduleId;
+            this.rejectReason = '';
+            this.showRejectModal = true;
+        },
+
+        async confirmRejectProposal() {
+            try {
+                const response = await fetch(`/api/caregiver/proposal/${this.currentProposalId}/reject`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ reason: this.rejectReason || 'Sin motivo especificado' })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Error al rechazar la propuesta');
+                }
+
+                this.showRejectModal = false;
+
+                window.dispatchEvent(new CustomEvent('show-toast', {
+                    detail: {
+                        message: 'Propuesta rechazada',
+                        type: 'info'
+                    }
+                }));
+
+                setTimeout(() => window.location.reload(), 1000);
+
+            } catch (error) {
+                console.error('Error:', error);
+                this.showRejectModal = false;
+                window.dispatchEvent(new CustomEvent('show-toast', {
+                    detail: {
+                        message: `Error: ${error.message}`,
+                        type: 'error'
+                    }
+                }));
+            }
+        },
+
+        modifyProposal(workScheduleId) {
+            window.dispatchEvent(new CustomEvent('show-toast', {
+                detail: {
+                    message: 'Funcionalidad de modificación próximamente disponible',
+                    type: 'info'
+                }
+            }));
+        }
+    };
+}
+</script>
+{% endblock %}

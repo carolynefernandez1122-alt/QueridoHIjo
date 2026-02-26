@@ -1,0 +1,72 @@
+services:
+  # Application Symfony avec Apache + PHP 8.3
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: queridohijo-app
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    env_file:
+      - .env.local
+    environment:
+      # Timezone
+      TZ: Europe/Madrid
+    volumes:
+      # Persistence des uploads
+      - ./public/uploads:/var/www/html/public/uploads
+      - ./public/certifications:/var/www/html/public/certifications
+      - ./public/identity_documents:/var/www/html/public/identity_documents
+
+      # Logs accessibles depuis l'hôte
+      - ./var/log:/var/www/html/var/log
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - queridohijo-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Base de données MySQL 8.0
+  db:
+    image: mysql:8.0
+    container_name: queridohijo-db
+    restart: unless-stopped
+    env_file:
+      - .env.local
+    environment:
+      MYSQL_DATABASE: queridohijo
+      MYSQL_USER: queridohijo
+      TZ: Europe/Madrid
+    ports:
+      - "3307:3306"  # Exposé sur 3307 pour ne pas entrer en conflit avec MySQL local
+    volumes:
+      # Persistence des données
+      - mysql-data:/var/lib/mysql
+
+      # Configuration MySQL personnalisée
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/custom.cnf:ro
+    networks:
+      - queridohijo-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+# Volumes nommés pour persistence
+volumes:
+  mysql-data:
+    driver: local
+
+# Réseau interne
+networks:
+  queridohijo-network:
+    driver: bridge

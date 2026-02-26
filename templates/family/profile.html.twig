@@ -1,0 +1,208 @@
+{% extends 'family/base_dashboard.html.twig' %}
+
+{% block title %}Mi Perfil - Familia{% endblock %}
+
+{% block content %}
+<div class="mb-6" x-data="familyProfile()">
+    <h1 class="text-3xl font-bold text-gray-900">👤 Mi Perfil</h1>
+    <p class="text-gray-600 mt-1">Actualiza tu información personal y necesidades</p>
+</div>
+
+<div class="space-y-6" x-data="familyProfile()">
+    <!-- Información Personal -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div class="bg-primary-50 border-b border-primary-100 px-6 py-4">
+            <h2 class="text-xl font-bold text-gray-900">📋 Información Personal</h2>
+        </div>
+        <div class="p-6">
+            <form @submit.prevent="updatePersonalInfo" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nombre *</label>
+                        <input type="text"
+                               x-model="personalInfo.firstName"
+                               required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Apellido *</label>
+                        <input type="text"
+                               x-model="personalInfo.lastName"
+                               required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Teléfono *</label>
+                    <input type="tel"
+                           x-model="personalInfo.phone"
+                           required
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Dirección</label>
+                    <input type="text"
+                           x-model="personalInfo.address"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Código Postal</label>
+                        <input type="text"
+                               x-model="personalInfo.postalCode"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Ciudad</label>
+                        <input type="text"
+                               x-model="personalInfo.city"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-4">
+                    <button type="submit"
+                            :disabled="savingPersonal"
+                            class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span x-show="!savingPersonal">Guardar cambios</span>
+                        <span x-show="savingPersonal">Guardando...</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Información de Necesidades -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div class="bg-green-50 border-b border-green-100 px-6 py-4">
+            <h2 class="text-xl font-bold text-gray-900">🏥 Información de Necesidades</h2>
+        </div>
+        <div class="p-6">
+            <form @submit.prevent="updateNeedsInfo" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Situación de la persona mayor</label>
+                    <select x-model="needsInfo.elderlySituation"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                        <option value="">Selecciona una opción</option>
+                        <option value="autonomo">Autónomo/a - puede valerse por sí mismo/a</option>
+                        <option value="ayuda_parcial">Necesita ayuda parcial</option>
+                        <option value="ayuda_total">Necesita ayuda total</option>
+                        <option value="dependencia_severa">Dependencia severa</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Descripción de necesidades</label>
+                    <textarea x-model="needsInfo.needsDescription"
+                              rows="4"
+                              placeholder="Describe las necesidades específicas, rutinas, medicación, preferencias..."
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"></textarea>
+                </div>
+
+                <div class="flex justify-end pt-4">
+                    <button type="submit"
+                            :disabled="savingNeeds"
+                            class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span x-show="!savingNeeds">Guardar cambios</span>
+                        <span x-show="savingNeeds">Guardando...</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Email (no editable) -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div class="bg-gray-50 border-b border-gray-100 px-6 py-4">
+            <h2 class="text-xl font-bold text-gray-900">📧 Email de la cuenta</h2>
+        </div>
+        <div class="p-6">
+            <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                <p class="text-sm text-gray-600 mb-2">Tu email de acceso:</p>
+                <p class="text-lg font-medium text-gray-900">{{ family.email }}</p>
+                <p class="text-xs text-gray-500 mt-2">El email no puede modificarse por razones de seguridad</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function familyProfile() {
+    return {
+        personalInfo: {
+            firstName: '{{ family.firstName }}',
+            lastName: '{{ family.lastName }}',
+            phone: '{{ family.phone }}',
+            address: '{{ family.address }}',
+            city: '{{ family.city }}',
+            postalCode: '{{ family.postalCode }}'
+        },
+        needsInfo: {
+            elderlySituation: '{{ family.elderlySituation }}',
+            needsDescription: {{ family.needsDescription|json_encode|raw }}
+        },
+        savingPersonal: false,
+        savingNeeds: false,
+
+        async updatePersonalInfo() {
+            this.savingPersonal = true;
+
+            try {
+                const response = await fetch('/api/family/personal-info', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(this.personalInfo)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Error al actualizar');
+                }
+
+                window.dispatchEvent(new CustomEvent('show-toast', {
+                    detail: { message: result.message, type: 'success' }
+                }));
+            } catch (error) {
+                window.dispatchEvent(new CustomEvent('show-toast', {
+                    detail: { message: error.message, type: 'error' }
+                }));
+            } finally {
+                this.savingPersonal = false;
+            }
+        },
+
+        async updateNeedsInfo() {
+            this.savingNeeds = true;
+
+            try {
+                const response = await fetch('/api/family/needs-info', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(this.needsInfo)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Error al actualizar');
+                }
+
+                window.dispatchEvent(new CustomEvent('show-toast', {
+                    detail: { message: result.message, type: 'success' }
+                }));
+            } catch (error) {
+                window.dispatchEvent(new CustomEvent('show-toast', {
+                    detail: { message: error.message, type: 'error' }
+                }));
+            } finally {
+                this.savingNeeds = false;
+            }
+        }
+    }
+}
+</script>
+{% endblock %}

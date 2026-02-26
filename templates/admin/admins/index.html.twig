@@ -1,0 +1,233 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Administradores{% endblock %}
+
+{% block breadcrumb %}
+    <span class="text-gray-400">Sistema</span>
+    <span class="text-gray-400 mx-2">/</span>
+    <span class="font-medium text-orange-600">Administradores</span>
+{% endblock %}
+
+{% block body %}
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Administradores</h1>
+            <p class="text-gray-600 mt-1">{{ total }} administrador(es) encontrado(s)</p>
+        </div>
+        <a
+            href="{{ path('admin_admin_create') }}"
+            class="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition font-medium"
+        >
+            + Nuevo administrador
+        </a>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Total</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ stats.total }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Activos</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ stats.active }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Inactivos</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ stats.inactive }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Card -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <form method="get" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Search -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Búsqueda</label>
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ search }}"
+                        placeholder="Nombre, email..."
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    >
+                </div>
+
+                <!-- Active Filter -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Estado</label>
+                    <select
+                        name="active"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    >
+                        <option value="">Todos</option>
+                        <option value="1" {{ filters.active == '1' ? 'selected' : '' }}>Activos</option>
+                        <option value="0" {{ filters.active == '0' ? 'selected' : '' }}>Inactivos</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button
+                    type="submit"
+                    class="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition font-medium"
+                >
+                    Filtrar
+                </button>
+                <a
+                    href="{{ path('admin_admins') }}"
+                    class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium"
+                >
+                    Restablecer
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table Card -->
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Última conexión</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Creado el</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for admin in admins %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                #{{ admin.id }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center font-semibold text-orange-700 text-sm">
+                                        {{ admin.firstName|first|upper }}{{ admin.lastName|first|upper }}
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-900">{{ admin.firstName }} {{ admin.lastName }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                {{ admin.email }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {% if admin.isActive %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        Activo
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                        Inactivo
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                {{ admin.lastLoginAt ? admin.lastLoginAt|date('d/m/Y H:i') : 'Nunca' }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                {{ admin.createdAt|date('d/m/Y') }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                <a
+                                    href="{{ path('admin_admin_show', {id: admin.id}) }}"
+                                    class="text-orange-600 hover:text-orange-900 font-medium"
+                                >
+                                    Ver detalles →
+                                </a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="px-6 py-12 text-center text-gray-500">
+                                Ningún administrador encontrado
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if totalPages > 1 %}
+            <div class="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <label class="text-sm text-gray-600">Elementos por página:</label>
+                    <select
+                        onchange="window.location.href = '{{ path('admin_admins', filters|merge({page: 1, search: search})) }}&per_page=' + this.value"
+                        class="px-3 py-1 border border-gray-300 rounded-lg text-sm"
+                    >
+                        <option value="10" {{ perPage == 10 ? 'selected' : '' }}>10</option>
+                        <option value="25" {{ perPage == 25 ? 'selected' : '' }}>25</option>
+                        <option value="50" {{ perPage == 50 ? 'selected' : '' }}>50</option>
+                        <option value="100" {{ perPage == 100 ? 'selected' : '' }}>100</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-2">
+                    {% if page > 1 %}
+                        <a
+                            href="{{ path('admin_admins', filters|merge({page: page - 1, per_page: perPage, search: search})) }}"
+                            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
+                        >
+                            ← Anterior
+                        </a>
+                    {% endif %}
+
+                    <span class="px-4 py-2 text-gray-600">
+                        Página {{ page }} de {{ totalPages }}
+                    </span>
+
+                    {% if page < totalPages %}
+                        <a
+                            href="{{ path('admin_admins', filters|merge({page: page + 1, per_page: perPage, search: search})) }}"
+                            class="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition"
+                        >
+                            Siguiente →
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

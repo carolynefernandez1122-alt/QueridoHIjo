@@ -1,0 +1,29 @@
+# robots.txt - QueridoHijo
+
+# Reglas para todos los robots
+User-agent: *
+
+# Permitir acceso a páginas públicas
+Allow: /
+Allow: /registro
+Allow: /iniciar-sesion
+
+# Bloquear áreas privadas
+Disallow: /cuidador/
+Disallow: /family/
+Disallow: /admin/
+Disallow: /api/
+
+# Bloquear archivos y directorios del sistema
+Disallow: /bundles/
+Disallow: /build/
+Disallow: /*.json$
+Disallow: /*.yml$
+
+# Permitir archivos CSS/JS para Googlebot
+User-agent: Googlebot
+Allow: /build/*.css
+Allow: /build/*.js
+
+# Sitemap
+Sitemap: https://queridohijo.es/sitemap.xml

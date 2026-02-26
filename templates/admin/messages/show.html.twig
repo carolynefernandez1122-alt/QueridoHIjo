@@ -1,0 +1,176 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Mensaje #{{ message.id }}{% endblock %}
+
+{% block breadcrumb %}
+    <span class="text-gray-400">Comunicación</span>
+    <span class="text-gray-400 mx-2">/</span>
+    <a href="{{ path('admin_messages') }}" class="text-gray-400 hover:text-orange-600">Mensajes</a>
+    <span class="text-gray-400 mx-2">/</span>
+    <span class="font-medium text-orange-600">#{{ message.id }}</span>
+{% endblock %}
+
+{% block body %}
+<div class="space-y-6">
+    <!-- Header with actions -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Conversación</h1>
+            <p class="text-gray-600 mt-1">
+                {{ message.sender.fullName }} ↔ {{ message.receiver.fullName }}
+            </p>
+        </div>
+
+        <form method="post" action="{{ path('admin_message_delete', {id: message.id}) }}" class="inline" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este mensaje?')">
+            <button
+                type="submit"
+                class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition font-medium"
+            >
+                🗑 Eliminar este mensaje
+            </button>
+        </form>
+    </div>
+
+    <!-- Conversation -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">Historial de la conversación</h3>
+            <p class="text-sm text-gray-600 mt-1">{{ conversation|length }} mensaje(s)</p>
+        </div>
+        <div class="px-6 py-4 max-h-[600px] overflow-y-auto space-y-4">
+            {% for msg in conversation %}
+                <div class="flex gap-4">
+                    <div class="flex-shrink-0">
+                        <div class="w-10 h-10 rounded-full bg-{{ msg.sender.id == message.sender.id ? 'blue' : 'purple' }}-100 flex items-center justify-center font-semibold text-{{ msg.sender.id == message.sender.id ? 'blue' : 'purple' }}-700 text-sm">
+                            {{ msg.sender.firstName|first|upper }}{{ msg.sender.lastName|first|upper }}
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2">
+                            <p class="font-semibold text-gray-900">{{ msg.sender.fullName }}</p>
+                            <span class="text-xs text-gray-500">{{ msg.createdAt|date('d/m/Y à H:i') }}</span>
+                            {% if not msg.isRead %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800">
+                                    No leído
+                                </span>
+                            {% endif %}
+                        </div>
+                        <div class="mt-1 p-3 bg-gray-50 rounded-lg">
+                            <p class="text-gray-900 whitespace-pre-line">{{ msg.content }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Participants Info -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Sender -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Participante 1</h3>
+            </div>
+            <div class="px-6 py-4 space-y-4">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Nombre completo</p>
+                    <p class="text-gray-900">{{ message.sender.fullName }}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Email</p>
+                    <p class="text-gray-900">{{ message.sender.email }}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Tipo</p>
+                    <p class="text-gray-900">
+                        {% if message.sender.roles|filter(role => role == 'ROLE_FAMILY')|length > 0 %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                                Familia
+                            </span>
+                        {% elseif message.sender.roles|filter(role => role == 'ROLE_CAREGIVER')|length > 0 %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                Cuidador
+                            </span>
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="pt-3 border-t">
+                    {% if message.sender.roles|filter(role => role == 'ROLE_FAMILY')|length > 0 %}
+                        <a
+                            href="{{ path('admin_family_show', {id: message.sender.id}) }}"
+                            class="text-orange-600 hover:text-orange-900 font-medium text-sm"
+                        >
+                            Ver perfil →
+                        </a>
+                    {% else %}
+                        <a
+                            href="{{ path('admin_caregiver_show', {id: message.sender.id}) }}"
+                            class="text-orange-600 hover:text-orange-900 font-medium text-sm"
+                        >
+                            Ver perfil →
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Receiver -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Participante 2</h3>
+            </div>
+            <div class="px-6 py-4 space-y-4">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Nombre completo</p>
+                    <p class="text-gray-900">{{ message.receiver.fullName }}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Email</p>
+                    <p class="text-gray-900">{{ message.receiver.email }}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Tipo</p>
+                    <p class="text-gray-900">
+                        {% if message.receiver.roles|filter(role => role == 'ROLE_FAMILY')|length > 0 %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                                Familia
+                            </span>
+                        {% elseif message.receiver.roles|filter(role => role == 'ROLE_CAREGIVER')|length > 0 %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                Cuidador
+                            </span>
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="pt-3 border-t">
+                    {% if message.receiver.roles|filter(role => role == 'ROLE_FAMILY')|length > 0 %}
+                        <a
+                            href="{{ path('admin_family_show', {id: message.receiver.id}) }}"
+                            class="text-orange-600 hover:text-orange-900 font-medium text-sm"
+                        >
+                            Ver perfil →
+                        </a>
+                    {% else %}
+                        <a
+                            href="{{ path('admin_caregiver_show', {id: message.receiver.id}) }}"
+                            class="text-orange-600 hover:text-orange-900 font-medium text-sm"
+                        >
+                            Ver perfil →
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back Button -->
+    <div>
+        <a
+            href="{{ path('admin_messages') }}"
+            class="inline-flex items-center px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium"
+        >
+            ← Volver a la lista
+        </a>
+    </div>
+</div>
+{% endblock %}

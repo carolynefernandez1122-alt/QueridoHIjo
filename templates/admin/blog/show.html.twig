@@ -1,0 +1,207 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ article.title }}{% endblock %}
+
+{% block breadcrumb %}
+    <span class="text-gray-400">Contenido</span>
+    <span class="text-gray-400 mx-2">/</span>
+    <a href="{{ path('admin_blog_list') }}" class="text-gray-400 hover:text-orange-600">Blog</a>
+    <span class="text-gray-400 mx-2">/</span>
+    <span class="font-medium text-orange-600">{{ article.title|slice(0, 50) }}{{ article.title|length > 50 ? '...' : '' }}</span>
+{% endblock %}
+
+{% block body %}
+<div class="space-y-6">
+    <!-- Header with actions -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">{{ article.title }}</h1>
+            <p class="text-gray-600 mt-1">{{ article.category }} • {{ article.createdAt|date('d/m/Y H:i') }}</p>
+        </div>
+
+        <div class="flex gap-3">
+            <a href="{{ path('admin_blog_edit', {id: article.id}) }}" class="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition font-medium">
+                ✏️ Editar
+            </a>
+
+            {% if article.status == 'draft' or article.status == 'approved' %}
+                <form method="post" action="{{ path('admin_blog_publish', {id: article.id}) }}" class="inline">
+                    <input type="hidden" name="_token" value="{{ csrf_token('publish-blog-' ~ article.id) }}">
+                    <button type="submit" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium">
+                        ✓ Publicar
+                    </button>
+                </form>
+            {% endif %}
+
+            {% if article.status == 'published' %}
+                <form method="post" action="{{ path('admin_blog_unpublish', {id: article.id}) }}" class="inline">
+                    <input type="hidden" name="_token" value="{{ csrf_token('unpublish-blog-' ~ article.id) }}">
+                    <button type="submit" class="px-6 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition font-medium">
+                        ⏸ Despublicar
+                    </button>
+                </form>
+            {% endif %}
+
+            <form method="post" action="{{ path('admin_blog_delete', {id: article.id}) }}" class="inline" onsubmit="return confirm('¿Estás seguro de eliminar este artículo?')">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete-blog-' ~ article.id) }}">
+                <button type="submit" class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition font-medium">
+                    🗑 Eliminar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Status Badge -->
+    <div>
+        {% if article.status == 'published' %}
+            <span class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-green-100 text-green-800">
+                ✓ Publicado el {{ article.publishedAt|date('d/m/Y à H:i') }}
+            </span>
+        {% elseif article.status == 'approved' %}
+            <span class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-blue-100 text-blue-800">
+                ✓ Aprobado - Pendiente de publicación
+            </span>
+        {% elseif article.status == 'draft' %}
+            <span class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-yellow-100 text-yellow-800">
+                ⚠ Borrador
+            </span>
+        {% else %}
+            <span class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-red-100 text-red-800">
+                ✗ Rechazado
+            </span>
+        {% endif %}
+
+        {% if article.publishedOnFacebook %}
+            <span class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-blue-100 text-blue-800 ml-2">
+                📘 Publicado en Facebook
+            </span>
+        {% endif %}
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Content (2/3) -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Image -->
+            {% if article.imagePath %}
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Imagen principal</h3>
+                <img src="{{ article.imagePath }}" alt="{{ article.imageAlt }}" class="w-full h-auto rounded-lg shadow">
+                {% if article.imageAlt %}
+                    <p class="text-sm text-gray-600 mt-2"><strong>Alt:</strong> {{ article.imageAlt }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Excerpt -->
+            {% if article.excerpt %}
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Extracto</h3>
+                <p class="text-gray-700">{{ article.excerpt }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Content -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Contenido</h3>
+                <div class="prose max-w-none">
+                    {{ article.content|raw }}
+                </div>
+            </div>
+
+            <!-- Facebook Post -->
+            {% if article.facebookPostContent %}
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">📘 Post Facebook</h3>
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <p class="text-gray-700 whitespace-pre-wrap">{{ article.facebookPostContent }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar (1/3) -->
+        <div class="space-y-6">
+            <!-- Metadatos -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Información</h3>
+                <dl class="space-y-3 text-sm">
+                    <div>
+                        <dt class="font-medium text-gray-600">Autor</dt>
+                        <dd class="text-gray-900">{{ article.author ?: 'QueridoHijo Blog' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="font-medium text-gray-600">Slug</dt>
+                        <dd class="text-gray-900 font-mono text-xs break-all">{{ article.slug }}</dd>
+                    </div>
+                    <div>
+                        <dt class="font-medium text-gray-600">URL</dt>
+                        <dd class="text-gray-900 text-xs break-all">
+                            <a href="{{ article.url }}" target="_blank" class="text-blue-600 hover:underline">
+                                {{ article.url }}
+                            </a>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="font-medium text-gray-600">Vistas</dt>
+                        <dd class="text-gray-900">{{ article.views }}</dd>
+                    </div>
+                    <div>
+                        <dt class="font-medium text-gray-600">Creado</dt>
+                        <dd class="text-gray-900">{{ article.createdAt|date('d/m/Y H:i') }}</dd>
+                    </div>
+                    {% if article.updatedAt %}
+                    <div>
+                        <dt class="font-medium text-gray-600">Actualizado</dt>
+                        <dd class="text-gray-900">{{ article.updatedAt|date('d/m/Y H:i') }}</dd>
+                    </div>
+                    {% endif %}
+                    {% if article.validationToken %}
+                    <div>
+                        <dt class="font-medium text-gray-600">Token validación</dt>
+                        <dd class="text-gray-900 font-mono text-xs break-all">{{ article.validationToken }}</dd>
+                    </div>
+                    {% endif %}
+                </dl>
+            </div>
+
+            <!-- SEO -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">SEO</h3>
+                <dl class="space-y-3 text-sm">
+                    <div>
+                        <dt class="font-medium text-gray-600">Meta Description</dt>
+                        <dd class="text-gray-900">{{ article.metaDescription ?: '-' }}</dd>
+                        {% if article.metaDescription %}
+                            <dd class="text-xs text-gray-500 mt-1">{{ article.metaDescription|length }} caracteres</dd>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <dt class="font-medium text-gray-600">Palabras clave</dt>
+                        <dd class="text-gray-900">
+                            {% if article.metaKeywords %}
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    {% for keyword in article.metaKeywords %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                            {{ keyword }}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back Button -->
+    <div>
+        <a href="{{ path('admin_blog_list') }}" class="inline-flex items-center px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium">
+            ← Volver a la lista
+        </a>
+    </div>
+</div>
+{% endblock %}

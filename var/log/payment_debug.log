@@ -1,0 +1,154 @@
+=== DEBUT ===
+User: App\Entity\Family
+Data: {"workScheduleId":13}
+WorkSchedule found: yes
+Total hours: 35
+Total amount: 616
+Creating Stripe session...
+=== ERROR ===
+Message: Call to undefined function curl_version()
+Type: Error
+File: /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/HttpClient/CurlClient.php:85
+Trace: #0 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/HttpClient/CurlClient.php(73): Stripe\HttpClient\CurlClient->initUserAgentInfo()
+#1 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/HttpClient/CurlClient.php(34): Stripe\HttpClient\CurlClient->__construct()
+#2 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/ApiRequestor.php(692): Stripe\HttpClient\CurlClient::instance()
+#3 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/ApiRequestor.php(442): Stripe\ApiRequestor::httpClient()
+#4 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/ApiRequestor.php(521): Stripe\ApiRequestor->_prepareRequest()
+#5 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/ApiRequestor.php(136): Stripe\ApiRequestor->_requestRaw()
+#6 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/ApiOperations/Request.php(111): Stripe\ApiRequestor->request()
+#7 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/Checkout/Session.php(148): Stripe\ApiResource::_staticRequest()
+#8 /home/carolynefernandez/Projects/queridoHijo/src/Service/StripeService.php(74): Stripe\Checkout\Session::create()
+#9 /home/carolynefernandez/Projects/queridoHijo/src/Controller/PaymentController.php(76): App\Service\StripeService->createCheckoutSession()
+#10 /home/carolynefernandez/Projects/queridoHijo/vendor/symfony/http-kernel/HttpKernel.php(183): App\Controller\PaymentController->createCheckoutSession()
+#11 /home/carolynefernandez/Projects/queridoHijo/vendor/symfony/http-kernel/HttpKernel.php(76): Symfony\Component\HttpKernel\HttpKernel->handleRaw()
+#12 /home/carolynefernandez/Projects/queridoHijo/vendor/symfony/http-kernel/Kernel.php(182): Symfony\Component\HttpKernel\HttpKernel->handle()
+#13 /home/carolynefernandez/Projects/queridoHijo/vendor/symfony/runtime/Runner/Symfony/HttpKernelRunner.php(35): Symfony\Component\HttpKernel\Kernel->handle()
+#14 /home/carolynefernandez/Projects/queridoHijo/vendor/autoload_runtime.php(29): Symfony\Component\Runtime\Runner\Symfony\HttpKernelRunner->run()
+#15 /home/carolynefernandez/Projects/queridoHijo/public/index.php(5): require_once('...')
+#16 {main}
+=== DEBUT ===
+User: App\Entity\Family
+Data: {"workScheduleId":13}
+WorkSchedule found: yes
+Total hours: 35
+Total amount: 616
+Creating Stripe session...
+=== ERROR ===
+Message: Call to undefined function curl_version()
+Type: Error
+File: /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/HttpClient/CurlClient.php:85
+Trace: #0 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/HttpClient/CurlClient.php(73): Stripe\HttpClient\CurlClient->initUserAgentInfo()
+#1 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/HttpClient/CurlClient.php(34): Stripe\HttpClient\CurlClient->__construct()
+#2 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/ApiRequestor.php(692): Stripe\HttpClient\CurlClient::instance()
+#3 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/ApiRequestor.php(442): Stripe\ApiRequestor::httpClient()
+#4 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/ApiRequestor.php(521): Stripe\ApiRequestor->_prepareRequest()
+#5 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/ApiRequestor.php(136): Stripe\ApiRequestor->_requestRaw()
+#6 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/ApiOperations/Request.php(111): Stripe\ApiRequestor->request()
+#7 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/Checkout/Session.php(148): Stripe\ApiResource::_staticRequest()
+#8 /home/carolynefernandez/Projects/queridoHijo/src/Service/StripeService.php(74): Stripe\Checkout\Session::create()
+#9 /home/carolynefernandez/Projects/queridoHijo/src/Controller/PaymentController.php(76): App\Service\StripeService->createCheckoutSession()
+#10 /home/carolynefernandez/Projects/queridoHijo/vendor/symfony/http-kernel/HttpKernel.php(183): App\Controller\PaymentController->createCheckoutSession()
+#11 /home/carolynefernandez/Projects/queridoHijo/vendor/symfony/http-kernel/HttpKernel.php(76): Symfony\Component\HttpKernel\HttpKernel->handleRaw()
+#12 /home/carolynefernandez/Projects/queridoHijo/vendor/symfony/http-kernel/Kernel.php(182): Symfony\Component\HttpKernel\HttpKernel->handle()
+#13 /home/carolynefernandez/Projects/queridoHijo/vendor/symfony/runtime/Runner/Symfony/HttpKernelRunner.php(35): Symfony\Component\HttpKernel\Kernel->handle()
+#14 /home/carolynefernandez/Projects/queridoHijo/vendor/autoload_runtime.php(29): Symfony\Component\Runtime\Runner\Symfony\HttpKernelRunner->run()
+#15 /home/carolynefernandez/Projects/queridoHijo/public/index.php(5): require_once('...')
+#16 {main}
+=== DEBUT ===
+User: App\Entity\Family
+Data: {"workScheduleId":13}
+WorkSchedule found: yes
+Total hours: 35
+Total amount: 616
+Creating Stripe session...
+=== ERROR ===
+Message: Call to undefined function curl_version()
+Type: Error
+File: /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/HttpClient/CurlClient.php:85
+Trace: #0 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/HttpClient/CurlClient.php(73): Stripe\HttpClient\CurlClient->initUserAgentInfo()
+#1 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/HttpClient/CurlClient.php(34): Stripe\HttpClient\CurlClient->__construct()
+#2 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/ApiRequestor.php(692): Stripe\HttpClient\CurlClient::instance()
+#3 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/ApiRequestor.php(442): Stripe\ApiRequestor::httpClient()
+#4 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/ApiRequestor.php(521): Stripe\ApiRequestor->_prepareRequest()
+#5 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/ApiRequestor.php(136): Stripe\ApiRequestor->_requestRaw()
+#6 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/ApiOperations/Request.php(111): Stripe\ApiRequestor->request()
+#7 /home/carolynefernandez/Projects/queridoHijo/vendor/stripe/stripe-php/lib/Checkout/Session.php(148): Stripe\ApiResource::_staticRequest()
+#8 /home/carolynefernandez/Projects/queridoHijo/src/Service/StripeService.php(74): Stripe\Checkout\Session::create()
+#9 /home/carolynefernandez/Projects/queridoHijo/src/Controller/PaymentController.php(76): App\Service\StripeService->createCheckoutSession()
+#10 /home/carolynefernandez/Projects/queridoHijo/vendor/symfony/http-kernel/HttpKernel.php(183): App\Controller\PaymentController->createCheckoutSession()
+#11 /home/carolynefernandez/Projects/queridoHijo/vendor/symfony/http-kernel/HttpKernel.php(76): Symfony\Component\HttpKernel\HttpKernel->handleRaw()
+#12 /home/carolynefernandez/Projects/queridoHijo/vendor/symfony/http-kernel/Kernel.php(182): Symfony\Component\HttpKernel\HttpKernel->handle()
+#13 /home/carolynefernandez/Projects/queridoHijo/vendor/symfony/runtime/Runner/Symfony/HttpKernelRunner.php(35): Symfony\Component\HttpKernel\Kernel->handle()
+#14 /home/carolynefernandez/Projects/queridoHijo/vendor/autoload_runtime.php(29): Symfony\Component\Runtime\Runner\Symfony\HttpKernelRunner->run()
+#15 /home/carolynefernandez/Projects/queridoHijo/public/index.php(5): require_once('...')
+#16 {main}
+=== DEBUT ===
+User: App\Entity\Family
+Data: {"workScheduleId":13}
+WorkSchedule found: yes
+Total hours: 35
+Total amount: 616
+Creating Stripe session...
+Stripe session created: cs_test_a16pW95AK1MV3A3S0eVvV8rkQ5kLWFB0YiqUZjLaWHdfBHfXjgcYUgDxoM
+Payment saved to DB
+=== SUCCESS ===
+=== DEBUT ===
+User: App\Entity\Family
+Data: {"workScheduleId":13}
+WorkSchedule found: yes
+Total hours: 35
+Total amount: 616
+Creating Stripe session...
+Stripe session created: cs_test_a1YdW0NpY9Prg2jrFMhCL4VnS9WEKqYB3rANx68za5NLRpFc8IBjQe30Tw
+Payment saved to DB
+=== SUCCESS ===
+=== DEBUT ===
+User: App\Entity\Family
+Data: {"workScheduleId":15}
+WorkSchedule found: yes
+Total hours: 7
+Total amount: 123.2
+Creating Stripe session...
+Stripe session created: cs_test_a1gKGxpYuSSnr4NkpdoLBjDAx5HFQIDGA9XXIBaBoBayytTVtDxAkk2ksh
+Payment saved to DB
+=== SUCCESS ===
+=== DEBUT ===
+User: App\Entity\Family
+Data: {"workScheduleId":15}
+WorkSchedule found: yes
+Total hours: 7
+Total amount: 123.2
+Creating Stripe session...
+Stripe session created: cs_test_a11dbUqxaCiP2NzinedGxXYK10LBbKHXTXtkELibSkeAKGxHboMU6u1Fgj
+Payment saved to DB
+=== SUCCESS ===
+=== DEBUT ===
+User: App\Entity\Family
+Data: {"workScheduleId":19}
+WorkSchedule found: yes
+Total hours: 0
+Total amount: 0
+Creating Stripe session...
+Stripe session created: cs_test_a17oLhcBjPvOv7QqjYsrSRAh3G8peD6AcQSsWS8UMSUeLWR1wvCnt1abq4
+Payment saved to DB
+=== SUCCESS ===
+=== DEBUT ===
+User: App\Entity\Family
+Data: {"workScheduleId":30}
+WorkSchedule found: yes
+Total hours: 6
+Total amount: 95.7
+Creating Stripe session...
+Stripe session created: cs_test_a1IJb1C2t542YwZekmkX9PSHkv7Tq1NrK7VAVz6Z0LcN574vvxRnwkjt8X
+Payment saved to DB
+=== SUCCESS ===
+=== DEBUT ===
+User: App\Entity\Family
+Data: {"workScheduleId":31}
+WorkSchedule found: yes
+Total hours: 9
+Total amount: 153.45
+Creating Stripe session...
+Stripe session created: cs_test_a11bxXNwYRjlHX0ugXLChXKKE3jOUN1qs62E2oAEUO75DOXYDpFn45o7C0
+Payment saved to DB
+=== SUCCESS ===

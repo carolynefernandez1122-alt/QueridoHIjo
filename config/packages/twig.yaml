@@ -1,0 +1,8 @@
+twig:
+    file_name_pattern: '*.twig'
+    globals:
+        google_places_api_key: '%google_places_api_key%'
+
+when@test:
+    twig:
+        strict_variables: true

@@ -1,0 +1,127 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Administrador #{{ admin.id }}{% endblock %}
+
+{% block breadcrumb %}
+    <span class="text-gray-400">Sistema</span>
+    <span class="text-gray-400 mx-2">/</span>
+    <a href="{{ path('admin_admins') }}" class="text-gray-400 hover:text-orange-600">Administradores</a>
+    <span class="text-gray-400 mx-2">/</span>
+    <span class="font-medium text-orange-600">#{{ admin.id }}</span>
+{% endblock %}
+
+{% block body %}
+<div class="space-y-6">
+    <!-- Header with actions -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">{{ admin.firstName }} {{ admin.lastName }}</h1>
+            <p class="text-gray-600 mt-1">
+                {% if admin.isActive %}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                        Activo
+                    </span>
+                {% else %}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                        Inactivo
+                    </span>
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="flex gap-3">
+            {% if admin.id != app.user.id %}
+                <form method="post" action="{{ path('admin_admin_toggle_active', {id: admin.id}) }}" class="inline">
+                    <button
+                        type="submit"
+                        class="px-6 py-2 bg-{{ admin.isActive ? 'red' : 'green' }}-600 text-white rounded-lg hover:bg-{{ admin.isActive ? 'red' : 'green' }}-700 transition font-medium"
+                    >
+                        {{ admin.isActive ? 'Desactivar' : 'Activar' }}
+                    </button>
+                </form>
+
+                <form method="post" action="{{ path('admin_admin_delete', {id: admin.id}) }}" class="inline" onsubmit="return confirm('¿Está seguro de que desea eliminar este administrador?')">
+                    <button
+                        type="submit"
+                        class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition font-medium"
+                    >
+                        🗑 Eliminar
+                    </button>
+                </form>
+            {% else %}
+                <span class="px-6 py-2 bg-gray-300 text-gray-500 rounded-lg font-medium cursor-not-allowed">
+                    Eres tú
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Info -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-gray-900">Información personal</h3>
+            <a
+                href="{{ path('admin_admin_edit', {id: admin.id}) }}"
+                class="text-orange-600 hover:text-orange-900 font-medium text-sm"
+            >
+                ✏️ Modificar
+            </a>
+        </div>
+        <div class="px-6 py-4 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Nombre</p>
+                    <p class="text-gray-900">{{ admin.firstName }}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Apellido</p>
+                    <p class="text-gray-900">{{ admin.lastName }}</p>
+                </div>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-600">Email</p>
+                <p class="text-gray-900">{{ admin.email }}</p>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-600">Rol</p>
+                <p class="text-gray-900">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                        {{ admin.role }}
+                    </span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Info -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">Actividad</h3>
+        </div>
+        <div class="px-6 py-4 space-y-4">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Última conexión</p>
+                <p class="text-gray-900">{{ admin.lastLoginAt ? admin.lastLoginAt|date('d/m/Y H:i') : 'Nunca conectado' }}</p>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-600">Cuenta creada el</p>
+                <p class="text-gray-900">{{ admin.createdAt|date('d/m/Y H:i') }}</p>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-600">Última modificación</p>
+                <p class="text-gray-900">{{ admin.updatedAt|date('d/m/Y H:i') }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back Button -->
+    <div>
+        <a
+            href="{{ path('admin_admins') }}"
+            class="inline-flex items-center px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium"
+        >
+            ← Volver a la lista
+        </a>
+    </div>
+</div>
+{% endblock %}

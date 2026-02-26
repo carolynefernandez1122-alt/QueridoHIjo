@@ -1,0 +1,128 @@
+{% extends 'base_with_nav.html.twig' %}
+
+{% block title %}Blog - QueridoHijo{% endblock %}
+
+{% block meta_tags %}
+    <meta name="description" content="Blog de QueridoHijo : conseils, astuces et informations pour les familles et les soignants de personnes âgées en Espagne.">
+    <meta name="keywords" content="cuidado personas mayores, cuidadores, familias, consejos, salud senior, España">
+{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen">
+    {# Hero Section #}
+    <div class="bg-gradient-to-r from-primary-600 to-blue-600 text-white">
+        <div class="container mx-auto px-4 py-16 md:py-24 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">Blog QueridoHijo</h1>
+            <p class="text-xl md:text-2xl text-primary-100 max-w-3xl mx-auto">
+                Consejos, información y recursos para el cuidado de personas mayores
+            </p>
+
+            {# Search bar #}
+            <form action="{{ path('app_blog_search') }}" method="get" class="max-w-2xl mx-auto mt-8">
+                <div class="flex gap-2">
+                    <input type="text" name="q" placeholder="Buscar artículos..." required
+                           class="flex-1 px-6 py-3 rounded-lg text-gray-900 focus:ring-2 focus:ring-white">
+                    <button type="submit" class="px-6 py-3 bg-white text-primary-600 rounded-lg hover:bg-gray-100 transition font-semibold">
+                        Buscar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {# Content #}
+    <div class="container mx-auto px-4 py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            {# Sidebar - Categories #}
+            <aside class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow p-6 sticky top-4">
+                    <h2 class="text-lg font-bold text-gray-900 mb-4">Categorías</h2>
+                    <ul class="space-y-2">
+                        <li>
+                            <a href="{{ path('app_blog_index') }}" class="flex items-center justify-between px-3 py-2 rounded hover:bg-gray-100 transition font-medium text-primary-600">
+                                <span>Todos los artículos</span>
+                                <span class="text-sm text-gray-500">{{ articles|length }}</span>
+                            </a>
+                        </li>
+                        {% for category in categories %}
+                        <li>
+                            <a href="{{ path('app_blog_category', {categorySlug: category.slug}) }}"
+                               class="flex items-center justify-between px-3 py-2 rounded hover:bg-gray-100 transition">
+                                <span>{{ category.name }}</span>
+                                <span class="text-sm text-gray-500">{{ category.count }}</span>
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </aside>
+
+            {# Articles Grid #}
+            <main class="lg:col-span-3">
+                {% if articles|length > 0 %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {% for article in articles %}
+                    <article class="bg-white rounded-lg shadow hover:shadow-xl transition overflow-hidden">
+                        <a href="{{ path('app_blog_show', {categorySlug: article.categorySlug, slug: article.slug}) }}" class="block">
+                            {% if article.imagePath %}
+                            <img src="{{ article.imagePath }}" alt="{{ article.imageAlt ?: article.title }}" class="w-full h-56 object-cover">
+                            {% else %}
+                            <div class="w-full h-56 bg-gradient-to-br from-primary-100 to-blue-100 flex items-center justify-center">
+                                <span class="text-6xl">📝</span>
+                            </div>
+                            {% endif %}
+
+                            <div class="p-6">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800">
+                                        {{ article.category }}
+                                    </span>
+                                    <span class="text-xs text-gray-500">{{ article.publishedAt|date('d/m/Y') }}</span>
+                                </div>
+
+                                <h2 class="text-xl font-bold text-gray-900 mb-3 line-clamp-2 hover:text-primary-600 transition">
+                                    {{ article.title }}
+                                </h2>
+
+                                {% if article.excerpt %}
+                                <p class="text-gray-600 text-sm line-clamp-3 mb-4">
+                                    {{ article.excerpt }}
+                                </p>
+                                {% endif %}
+
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="text-primary-600 font-medium hover:underline">
+                                        Leer más →
+                                    </span>
+                                    <span class="text-gray-500">{{ article.views }} vistas</span>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                    {% endfor %}
+                </div>
+
+                {# Pagination #}
+                {% if totalPages > 1 %}
+                <div class="flex justify-center gap-2 mt-12">
+                    {% for page in 1..totalPages %}
+                        <a href="{{ path('app_blog_index', {page: page}) }}"
+                           class="px-4 py-2 rounded-lg {% if page == currentPage %}bg-primary-600 text-white{% else %}bg-white text-gray-700 hover:bg-gray-100{% endif %} transition">
+                            {{ page }}
+                        </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% else %}
+                <div class="text-center py-16">
+                    <div class="text-6xl mb-4">📭</div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-2">No hay artículos aún</h3>
+                    <p class="text-gray-600">Vuelve pronto para descubrir nuestros contenidos.</p>
+                </div>
+                {% endif %}
+            </main>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+parameters:
+    google_places_api_key: '%env(GOOGLE_PLACES_API_KEY)%'
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    # add more service definitions when explicit configuration is needed
+    # please note that last definitions always *replace* previous ones
+
+    # Face Verification Service
+    App\Service\FaceVerificationService:
+        arguments:
+            $faceppApiKey: '%env(FACEPP_API_KEY)%'
+            $faceppApiSecret: '%env(FACEPP_API_SECRET)%'
+
+    # Email Service - Generic
+    App\Service\EmailService:
+        arguments:
+            $brevoApiKey: '%env(BREVO_API_KEY)%'
+            $brevoSenderEmail: '%env(BREVO_SENDER_EMAIL)%'
+            $brevoSenderName: '%env(BREVO_SENDER_NAME)%'
+
+    # Email Verification Service with Brevo API
+    App\Service\EmailVerificationService:
+        arguments:
+            $brevoApiKey: '%env(BREVO_API_KEY)%'
+            $brevoSenderEmail: '%env(BREVO_SENDER_EMAIL)%'
+            $brevoSenderName: '%env(BREVO_SENDER_NAME)%'
+
+    # Stripe Service
+    App\Service\StripeService:
+        arguments:
+            $stripePublicKeyTest: '%env(STRIPE_PUBLIC_KEY_TEST)%'
+            $stripeSecretKeyTest: '%env(STRIPE_SECRET_KEY_TEST)%'
+            $stripePublicKeyProd: '%env(STRIPE_PUBLIC_KEY_PROD)%'
+            $stripeSecretKeyProd: '%env(STRIPE_SECRET_KEY_PROD)%'
+
+    # Blog Module Services
+    App\Service\OpenAIService:
+        arguments:
+            $projectDir: '%kernel.project_dir%'
+            $apiKey: '%env(OPENAI_API_KEY)%'
+            $model: '%env(OPENAI_MODEL)%'
+            $imageModel: '%env(OPENAI_IMAGE_MODEL)%'
+
+    App\Service\TelegramService:
+        arguments:
+            $blogBaseUrl: '%env(BLOG_BASE_URL)%'
+            $botToken: '%env(TELEGRAM_BOT_TOKEN)%'
+            $chatId: '%env(TELEGRAM_CHAT_ID)%'
+
+    App\Service\FacebookService:
+        arguments:
+            $blogBaseUrl: '%env(BLOG_BASE_URL)%'
+            $projectDir: '%kernel.project_dir%'
+            $pageId: '%env(FACEBOOK_PAGE_ID)%'
+            $accessToken: '%env(FACEBOOK_ACCESS_TOKEN)%'
+            $apiVersion: '%env(FACEBOOK_API_VERSION)%'

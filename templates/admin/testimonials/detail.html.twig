@@ -1,0 +1,225 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Detalle Testimonio - Admin{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-gray-50 py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Back button -->
+        <div class="mb-6">
+            <a href="{{ path('admin_testimonials_list') }}" class="inline-flex items-center text-sm text-gray-600 hover:text-gray-900">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                Volver a la lista
+            </a>
+        </div>
+
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8 mb-6">
+            <div class="flex items-start justify-between mb-6">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 mb-2">Detalle del Testimonio</h1>
+                    {% if testimonial.isPublished %}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            Publicado
+                        </span>
+                    {% else %}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                            </svg>
+                            Pendiente de aprobación
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- User Info -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div>
+                    <h3 class="text-sm font-medium text-gray-500 mb-1">Usuario</h3>
+                    <p class="text-lg font-semibold text-gray-900">{{ testimonial.user.firstName }} {{ testimonial.user.lastName }}</p>
+                    <p class="text-sm text-gray-600">{{ testimonial.user.email }}</p>
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-medium text-gray-500 mb-1">Tipo de usuario</h3>
+                    {% if testimonial.userType == 'family' %}
+                        <span class="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
+                            </svg>
+                            Familia
+                        </span>
+                    {% else %}
+                        <span class="inline-flex items-center px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"/>
+                            </svg>
+                            Cuidador
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-medium text-gray-500 mb-1">Nombre de visualización</h3>
+                    <p class="text-lg text-gray-900">{{ testimonial.displayName }}</p>
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-medium text-gray-500 mb-1">Ciudad</h3>
+                    <p class="text-lg text-gray-900">{{ testimonial.city }}</p>
+                </div>
+            </div>
+
+            <!-- Testimonial Content -->
+            <div class="mb-8">
+                <h3 class="text-sm font-medium text-gray-500 mb-2">Contenido del testimonio</h3>
+                <div class="bg-gray-50 border border-gray-200 rounded-lg p-6">
+                    <p class="text-gray-900 text-lg leading-relaxed">"{{ testimonial.content }}"</p>
+                </div>
+                <p class="text-sm text-gray-500 mt-2">{{ testimonial.content|length }} caracteres</p>
+            </div>
+
+            <!-- Dates -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 pb-8 border-b border-gray-200">
+                <div>
+                    <h3 class="text-sm font-medium text-gray-500 mb-1">Fecha de envío</h3>
+                    <p class="text-lg text-gray-900">{{ testimonial.createdAt|date('d/m/Y H:i') }}</p>
+                </div>
+
+                {% if testimonial.isPublished and testimonial.publishedAt %}
+                <div>
+                    <h3 class="text-sm font-medium text-gray-500 mb-1">Fecha de publicación</h3>
+                    <p class="text-lg text-gray-900">{{ testimonial.publishedAt|date('d/m/Y H:i') }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-4">
+                {% if not testimonial.isPublished %}
+                    <button onclick="approveTestimonial({{ testimonial.id }})"
+                            class="flex-1 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium transition">
+                        <svg class="w-5 h-5 inline mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        </svg>
+                        Aprobar y Publicar
+                    </button>
+                    <button onclick="rejectTestimonial({{ testimonial.id }})"
+                            class="flex-1 px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium transition">
+                        <svg class="w-5 h-5 inline mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                        </svg>
+                        Rechazar y Eliminar
+                    </button>
+                {% else %}
+                    <button onclick="unpublishTestimonial({{ testimonial.id }})"
+                            class="flex-1 px-6 py-3 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 font-medium transition">
+                        <svg class="w-5 h-5 inline mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M13.477 14.89A6 6 0 015.11 6.524l8.367 8.368zm1.414-1.414L6.524 5.11a6 6 0 018.367 8.367zM18 10a8 8 0 11-16 0 8 8 0 0116 0z" clip-rule="evenodd"/>
+                        </svg>
+                        Despublicar
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Preview -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Vista previa (cómo aparecerá en la homepage)</h2>
+            <div class="bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg p-6">
+                <div class="flex items-start gap-4">
+                    <div class="text-4xl text-primary-600">"</div>
+                    <div class="flex-1">
+                        <p class="text-gray-900 italic mb-4">{{ testimonial.content }}</p>
+                        <div class="flex items-center gap-2 text-sm text-gray-600">
+                            <span class="font-semibold">{{ testimonial.displayName }}</span>
+                            <span>•</span>
+                            <span>{{ testimonial.city }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function approveTestimonial(id) {
+    if (!confirm('¿Aprobar y publicar este testimonio?')) return;
+
+    fetch(`/admin/testimonials/api/approve/${id}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            window.location.href = '{{ path('admin_testimonials_list') }}';
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al aprobar el testimonio');
+    });
+}
+
+function rejectTestimonial(id) {
+    if (!confirm('¿Rechazar y eliminar este testimonio? Esta acción no se puede deshacer.')) return;
+
+    fetch(`/admin/testimonials/api/reject/${id}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            window.location.href = '{{ path('admin_testimonials_list') }}';
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al rechazar el testimonio');
+    });
+}
+
+function unpublishTestimonial(id) {
+    if (!confirm('¿Despublicar este testimonio? Dejará de mostrarse en la página principal.')) return;
+
+    fetch(`/admin/testimonials/api/unpublish/${id}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            window.location.href = '{{ path('admin_testimonials_list') }}';
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al despublicar el testimonio');
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Modificar {{ config.configKey }}{% endblock %}
+
+{% block breadcrumb %}
+    <span class="text-gray-400">Sistema</span>
+    <span class="text-gray-400 mx-2">/</span>
+    <a href="{{ path('admin_config') }}" class="text-gray-400 hover:text-orange-600">Configuración</a>
+    <span class="text-gray-400 mx-2">/</span>
+    <a href="{{ path('admin_config_show', {id: config.id}) }}" class="text-gray-400 hover:text-orange-600 font-mono">{{ config.configKey }}</a>
+    <span class="text-gray-400 mx-2">/</span>
+    <span class="font-medium text-orange-600">Modificar</span>
+{% endblock %}
+
+{% block body %}
+<div class="space-y-6" x-data="configForm()">
+    <!-- Header -->
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900 font-mono">{{ config.configKey }}</h1>
+        <p class="text-gray-600 mt-1">Modificar la configuración</p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">Parámetros</h3>
+        </div>
+        <div class="px-6 py-6">
+            <form method="post" class="space-y-6">
+                <!-- Config Key (read-only) -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Clave</label>
+                    <input
+                        type="text"
+                        value="{{ config.configKey }}"
+                        disabled
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 font-mono text-gray-600"
+                    >
+                    <p class="text-sm text-gray-500 mt-1">La clave no se puede modificar</p>
+                </div>
+
+                <!-- Type -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tipo *</label>
+                    <select
+                        name="type"
+                        x-model="type"
+                        required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    >
+                        <option value="string" {{ config.type == 'string' ? 'selected' : '' }}>String (texto corto)</option>
+                        <option value="text" {{ config.type == 'text' ? 'selected' : '' }}>Text (texto largo)</option>
+                        <option value="integer" {{ config.type == 'integer' ? 'selected' : '' }}>Integer (número entero)</option>
+                        <option value="boolean" {{ config.type == 'boolean' ? 'selected' : '' }}>Boolean (verdadero/falso)</option>
+                        <option value="json_array" {{ config.type == 'json_array' ? 'selected' : '' }}>JSON Array (lista de valores)</option>
+                        <option value="json_object" {{ config.type == 'json_object' ? 'selected' : '' }}>JSON Object (objeto)</option>
+                    </select>
+                </div>
+
+                <!-- Value field -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Valor</label>
+
+                    {% if config.type == 'string' %}
+                        <input type="text" name="value" value="{{ config.value }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+                    {% elseif config.type == 'text' %}
+                        <textarea name="value" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent">{{ config.value }}</textarea>
+                    {% elseif config.type == 'integer' %}
+                        <input type="number" name="value" value="{{ config.value }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+                    {% elseif config.type == 'boolean' %}
+                        <select name="value" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+                            <option value="1" {{ config.value == '1' ? 'selected' : '' }}>True (Verdadero)</option>
+                            <option value="0" {{ config.value == '0' ? 'selected' : '' }}>False (Falso)</option>
+                        </select>
+                    {% elseif config.type == 'json_array' %}
+                        <textarea name="value" rows="20" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent font-mono text-sm" placeholder='["valor1", "valor2", "valor3"]'>{{ config.value }}</textarea>
+                        <p class="text-sm text-gray-500 mt-1">Formato JSON array requerido</p>
+                    {% elseif config.type == 'json_object' %}
+                        <textarea name="value" rows="20" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent font-mono text-sm" placeholder='{"key": "value"}'>{{ config.value }}</textarea>
+                        <p class="text-sm text-gray-500 mt-1">Formato JSON object requerido</p>
+                    {% endif %}
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Descripción</label>
+                    <textarea
+                        name="description"
+                        rows="2"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    >{{ config.description }}</textarea>
+                </div>
+
+                <!-- Buttons -->
+                <div class="flex gap-3 pt-4">
+                    <button
+                        type="submit"
+                        class="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition font-medium"
+                    >
+                        Guardar las modificaciones
+                    </button>
+                    <a
+                        href="{{ path('admin_config_show', {id: config.id}) }}"
+                        class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium"
+                    >
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function configForm() {
+    return {
+        type: '{{ config.type }}'
+    }
+}
+</script>
+{% endblock %}

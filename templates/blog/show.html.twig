@@ -1,0 +1,178 @@
+{% extends 'base_with_nav.html.twig' %}
+
+{% block title %}{{ article.title }} - Blog QueridoHijo{% endblock %}
+
+{% block meta_tags %}
+    {# Meta SEO #}
+    <meta name="description" content="{{ article.metaDescription ?: article.excerpt }}">
+    {% if article.metaKeywords %}
+        <meta name="keywords" content="{{ article.metaKeywords|join(', ') }}">
+    {% endif %}
+    <meta name="author" content="{{ article.author ?: 'QueridoHijo' }}">
+    <link rel="canonical" href="{{ app.request.schemeAndHttpHost ~ article.url }}">
+
+    {# Open Graph tags #}
+    <meta property="og:title" content="{{ article.title }}">
+    <meta property="og:description" content="{{ article.excerpt ?: article.metaDescription }}">
+    <meta property="og:image" content="{{ app.request.schemeAndHttpHost ~ article.imagePath }}">
+    <meta property="og:url" content="{{ app.request.schemeAndHttpHost ~ article.url }}">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="QueridoHijo">
+    <meta property="article:published_time" content="{{ article.publishedAt|date('c') }}">
+    <meta property="article:author" content="{{ article.author ?: 'QueridoHijo' }}">
+    <meta property="article:section" content="{{ article.category }}">
+    {% if article.metaKeywords %}
+        {% for keyword in article.metaKeywords %}
+            <meta property="article:tag" content="{{ keyword }}">
+        {% endfor %}
+    {% endif %}
+
+    {# Twitter Card tags #}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ article.title }}">
+    <meta name="twitter:description" content="{{ article.excerpt ?: article.metaDescription }}">
+    <meta name="twitter:image" content="{{ app.request.schemeAndHttpHost ~ article.imagePath }}">
+
+    {# Schema.org JSON-LD #}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "{{ article.title|e('js') }}",
+      "image": "{{ app.request.schemeAndHttpHost ~ article.imagePath }}",
+      "datePublished": "{{ article.publishedAt|date('c') }}",
+      "dateModified": "{{ article.updatedAt ? article.updatedAt|date('c') : article.publishedAt|date('c') }}",
+      "author": {
+        "@type": "Organization",
+        "name": "{{ article.author ?: 'QueridoHijo' }}"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "QueridoHijo",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "{{ app.request.schemeAndHttpHost }}/images/logo.png"
+        }
+      },
+      "description": "{{ (article.excerpt ?: article.metaDescription)|e('js') }}"
+    }
+    </script>
+{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen">
+    {# Breadcrumb #}
+    <div class="bg-white border-b">
+        <div class="container mx-auto px-4 py-4">
+            <nav class="flex items-center text-sm text-gray-600">
+                <a href="{{ path('app_home') }}" class="hover:text-primary-600">Inicio</a>
+                <span class="mx-2">/</span>
+                <a href="{{ path('app_blog_index') }}" class="hover:text-primary-600">Blog</a>
+                <span class="mx-2">/</span>
+                <a href="{{ path('app_blog_category', {categorySlug: article.categorySlug}) }}" class="hover:text-primary-600">{{ article.category }}</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-900 truncate">{{ article.title|slice(0, 50) }}{{ article.title|length > 50 ? '...' : '' }}</span>
+            </nav>
+        </div>
+    </div>
+
+    {# Article Content #}
+    <div class="container mx-auto px-4 py-8 md:py-12">
+        <div class="max-w-4xl mx-auto">
+            {# Header #}
+            <article class="bg-white rounded-lg shadow-lg overflow-hidden">
+                {# Image principale #}
+                {% if article.imagePath %}
+                <div class="w-full h-96 overflow-hidden">
+                    <img src="{{ article.imagePath }}" alt="{{ article.imageAlt ?: article.title }}" class="w-full h-full object-cover">
+                </div>
+                {% endif %}
+
+                <div class="p-6 md:p-10">
+                    {# Meta info #}
+                    <div class="flex items-center gap-4 text-sm text-gray-600 mb-4">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800">
+                            {{ article.category }}
+                        </span>
+                        <span>{{ article.publishedAt|date('d/m/Y') }}</span>
+                        <span>•</span>
+                        <span>Por {{ article.author ?: 'QueridoHijo' }}</span>
+                        <span>•</span>
+                        <span>{{ article.views }} vistas</span>
+                    </div>
+
+                    {# Title #}
+                    <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-6">{{ article.title }}</h1>
+
+                    {# Excerpt #}
+                    {% if article.excerpt %}
+                    <div class="text-xl text-gray-700 mb-8 pb-8 border-b border-gray-200 italic">
+                        {{ article.excerpt }}
+                    </div>
+                    {% endif %}
+
+                    {# Content #}
+                    <div class="blog-content text-lg">
+                        {{ article.content|raw }}
+                    </div>
+
+                    {# Share buttons #}
+                    <div class="mt-12 pt-8 border-t border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Compartir este artículo</h3>
+                        <div class="flex gap-3">
+                            <a href="https://www.facebook.com/sharer/sharer.php?u={{ app.request.schemeAndHttpHost ~ article.url|url_encode }}"
+                               target="_blank"
+                               class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                                📘 Facebook
+                            </a>
+                            <a href="https://twitter.com/intent/tweet?url={{ app.request.schemeAndHttpHost ~ article.url|url_encode }}&text={{ article.title|url_encode }}"
+                               target="_blank"
+                               class="inline-flex items-center gap-2 px-4 py-2 bg-sky-500 text-white rounded-lg hover:bg-sky-600 transition">
+                                🐦 Twitter
+                            </a>
+                            <a href="https://wa.me/?text={{ article.title|url_encode }}%20{{ app.request.schemeAndHttpHost ~ article.url|url_encode }}"
+                               target="_blank"
+                               class="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+                                💬 WhatsApp
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            {# Similar articles #}
+            {% if similarArticles|length > 0 %}
+            <div class="mt-12">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Artículos relacionados</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {% for similar in similarArticles %}
+                    <a href="{{ path('app_blog_show', {categorySlug: similar.categorySlug, slug: similar.slug}) }}"
+                       class="block bg-white rounded-lg shadow hover:shadow-lg transition overflow-hidden">
+                        {% if similar.imagePath %}
+                        <img src="{{ similar.imagePath }}" alt="{{ similar.imageAlt ?: similar.title }}" class="w-full h-48 object-cover">
+                        {% endif %}
+                        <div class="p-4">
+                            <h3 class="font-semibold text-gray-900 mb-2 line-clamp-2">{{ similar.title }}</h3>
+                            <p class="text-sm text-gray-600 line-clamp-2">{{ similar.excerpt }}</p>
+                            <div class="text-xs text-gray-500 mt-2">{{ similar.publishedAt|date('d/m/Y') }}</div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {# CTA #}
+            <div class="mt-12 bg-gradient-to-r from-primary-50 to-blue-50 rounded-lg shadow-lg p-8 text-center">
+                <h2 class="text-2xl font-bold text-gray-900 mb-4">¿Necesitas un cuidador de confianza?</h2>
+                <p class="text-gray-700 mb-6">
+                    En QueridoHijo conectamos familias con cuidadores profesionales verificados para el cuidado de tus seres queridos.
+                </p>
+                <a href="{{ path('app_family_caregivers') }}" class="inline-block px-8 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition font-semibold">
+                    Encontrar un cuidador
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

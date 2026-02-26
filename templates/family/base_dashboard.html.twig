@@ -1,0 +1,252 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="min-h-screen bg-gray-50" x-data="familyDashboardLayout()" @keydown.escape="mobileMenuOpen = false">
+    <!-- Toast notifications -->
+    <div class="fixed top-4 right-4 z-50 space-y-2 max-w-[calc(100vw-2rem)] sm:max-w-md">
+        <template x-for="(toast, index) in toasts" :key="toast.id">
+            <div x-show="toast.show && !toast.removed"
+                 x-transition:enter="transition ease-out duration-300"
+                 x-transition:enter-start="opacity-0 transform translate-x-full"
+                 x-transition:enter-end="opacity-100 transform translate-x-0"
+                 x-transition:leave="transition ease-in duration-200"
+                 x-transition:leave-start="opacity-100 transform translate-x-0"
+                 x-transition:leave-end="opacity-0 transform translate-x-full"
+                 :class="{
+                    'bg-green-50 border-green-200': toast.type === 'success',
+                    'bg-red-50 border-red-200': toast.type === 'error',
+                    'bg-blue-50 border-blue-200': toast.type === 'info',
+                    'bg-yellow-50 border-yellow-200': toast.type === 'warning'
+                 }"
+                 class="flex items-start gap-2 sm:gap-3 p-3 sm:p-4 rounded-lg shadow-lg border-2">
+                <span class="text-xl sm:text-2xl flex-shrink-0">
+                    <span x-show="toast.type === 'success'">✅</span>
+                    <span x-show="toast.type === 'error'">❌</span>
+                    <span x-show="toast.type === 'info'">ℹ️</span>
+                    <span x-show="toast.type === 'warning'">⚠️</span>
+                </span>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm sm:text-base font-medium break-words" :class="{
+                        'text-green-900': toast.type === 'success',
+                        'text-red-900': toast.type === 'error',
+                        'text-blue-900': toast.type === 'info',
+                        'text-yellow-900': toast.type === 'warning'
+                    }" x-text="toast.message"></p>
+                </div>
+                <button @click="hideToast(toast.id)" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </template>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-3 sm:py-4">
+                <div class="flex items-center space-x-2 sm:space-x-4">
+                    <!-- Burger menu button (mobile only) -->
+                    <button @click="mobileMenuOpen = !mobileMenuOpen"
+                            class="lg:hidden p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                            <path x-show="mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+
+                    <a href="{{ path('app_home') }}" class="text-xl sm:text-2xl font-bold text-primary-600">QueridoHijo</a>
+                    <span class="text-gray-300 hidden sm:inline">|</span>
+                    <span class="text-sm sm:text-base text-gray-600 hidden sm:inline">Dashboard Familiar</span>
+                </div>
+                <div class="flex items-center space-x-2 sm:space-x-4">
+                    <span class="text-sm sm:text-base text-gray-700 hidden sm:inline">{{ app.user.firstName }} {{ app.user.lastName }}</span>
+                    <a href="{{ path('app_logout') }}" class="text-xs sm:text-sm text-gray-600 hover:text-gray-900">Cerrar sesión</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile menu overlay -->
+    <div x-show="mobileMenuOpen"
+         x-transition:enter="transition-opacity ease-linear duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition-opacity ease-linear duration-300"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         @click="mobileMenuOpen = false"
+         class="fixed inset-0 bg-gray-600 bg-opacity-75 z-40 lg:hidden"
+         style="display: none;"></div>
+
+    <!-- Mobile sidebar -->
+    <aside x-show="mobileMenuOpen"
+           x-transition:enter="transition ease-in-out duration-300 transform"
+           x-transition:enter-start="-translate-x-full"
+           x-transition:enter-end="translate-x-0"
+           x-transition:leave="transition ease-in-out duration-300 transform"
+           x-transition:leave-start="translate-x-0"
+           x-transition:leave-end="-translate-x-full"
+           @click.away="mobileMenuOpen = false"
+           class="fixed inset-y-0 left-0 w-64 bg-white shadow-xl z-50 lg:hidden overflow-y-auto"
+           style="display: none;">
+        <div class="p-4 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+                <span class="text-lg font-bold text-primary-600">Menú</span>
+                <button @click="mobileMenuOpen = false" class="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <nav class="py-4">
+            {% set currentPage = currentPage|default('') %}
+            <a href="{{ path('app_family_dashboard') }}" @click="mobileMenuOpen = false" class="block px-4 py-3 text-base font-medium border-l-4 {{ currentPage == 'dashboard' ? 'bg-primary-50 text-primary-700 border-primary-600' : 'text-gray-700 hover:bg-gray-50 border-transparent hover:border-gray-300' }}">
+                🔍 Buscar Cuidadores
+            </a>
+            <a href="{{ path('app_family_schedule') }}" @click="mobileMenuOpen = false" class="block px-4 py-3 text-base font-medium border-l-4 {{ currentPage == 'schedule' ? 'bg-primary-50 text-primary-700 border-primary-600' : 'text-gray-700 hover:bg-gray-50 border-transparent hover:border-gray-300' }}">
+                ⏰ Mis Horarios
+            </a>
+            <a href="{{ path('app_family_services') }}" @click="mobileMenuOpen = false" class="block px-4 py-3 text-base font-medium border-l-4 {{ currentPage == 'services' ? 'bg-primary-50 text-primary-700 border-primary-600' : 'text-gray-700 hover:bg-gray-50 border-transparent hover:border-gray-300' }}">
+                🩺 Mis Servicios
+            </a>
+            <a href="{{ path('app_family_caregivers') }}" @click="mobileMenuOpen = false" class="block px-4 py-3 text-base font-medium border-l-4 {{ currentPage == 'caregivers' ? 'bg-primary-50 text-primary-700 border-primary-600' : 'text-gray-700 hover:bg-gray-50 border-transparent hover:border-gray-300' }}">
+                👥 Mis Cuidadores
+            </a>
+            <a href="{{ path('app_family_profile') }}" @click="mobileMenuOpen = false" class="block px-4 py-3 text-base font-medium border-l-4 {{ currentPage == 'profile' ? 'bg-primary-50 text-primary-700 border-primary-600' : 'text-gray-700 hover:bg-gray-50 border-transparent hover:border-gray-300' }}">
+                👤 Mi Perfil
+            </a>
+            <a href="{{ path('app_family_identity') }}" @click="mobileMenuOpen = false" class="block px-4 py-3 text-base font-medium border-l-4 {{ currentPage == 'identity' ? 'bg-primary-50 text-primary-700 border-primary-600' : 'text-gray-700 hover:bg-gray-50 border-transparent hover:border-gray-300' }}">
+                🪪 Documento de Identidad
+            </a>
+            <a href="{{ path('app_family_messages') }}" @click="mobileMenuOpen = false" class="block px-4 py-3 text-base font-medium border-l-4 {{ currentPage == 'messages' ? 'bg-primary-50 text-primary-700 border-primary-600' : 'text-gray-700 hover:bg-gray-50 border-transparent hover:border-gray-300' }}">
+                💬 Mensajes
+            </a>
+            <a href="{{ path('app_family_payments') }}" @click="mobileMenuOpen = false" class="block px-4 py-3 text-base font-medium border-l-4 {{ currentPage == 'payments' ? 'bg-primary-50 text-primary-700 border-primary-600' : 'text-gray-700 hover:bg-gray-50 border-transparent hover:border-gray-300' }}">
+                💳 Mis Pagos
+            </a>
+        </nav>
+    </aside>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
+        <div class="flex flex-col lg:flex-row gap-4 sm:gap-8">
+            <!-- Desktop Sidebar -->
+            <aside class="hidden lg:block w-64 flex-shrink-0">
+                <nav class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden sticky top-4">
+                    {% set currentPage = currentPage|default('') %}
+                    <a href="{{ path('app_family_dashboard') }}" class="block px-4 py-3 text-base font-medium border-l-4 {{ currentPage == 'dashboard' ? 'bg-primary-50 text-primary-700 border-primary-600' : 'text-gray-700 hover:bg-gray-50 border-transparent hover:border-gray-300' }}">
+                        🔍 Buscar Cuidadores
+                    </a>
+                    <a href="{{ path('app_family_schedule') }}" class="block px-4 py-3 text-base font-medium border-l-4 {{ currentPage == 'schedule' ? 'bg-primary-50 text-primary-700 border-primary-600' : 'text-gray-700 hover:bg-gray-50 border-transparent hover:border-gray-300' }}">
+                        ⏰ Mis Horarios
+                    </a>
+                    <a href="{{ path('app_family_services') }}" class="block px-4 py-3 text-base font-medium border-l-4 {{ currentPage == 'services' ? 'bg-primary-50 text-primary-700 border-primary-600' : 'text-gray-700 hover:bg-gray-50 border-transparent hover:border-gray-300' }}">
+                        🩺 Mis Servicios
+                    </a>
+                    <a href="{{ path('app_family_caregivers') }}" class="block px-4 py-3 text-base font-medium border-l-4 {{ currentPage == 'caregivers' ? 'bg-primary-50 text-primary-700 border-primary-600' : 'text-gray-700 hover:bg-gray-50 border-transparent hover:border-gray-300' }}">
+                        👥 Mis Cuidadores
+                    </a>
+                    <a href="{{ path('app_family_profile') }}" class="block px-4 py-3 text-base font-medium border-l-4 {{ currentPage == 'profile' ? 'bg-primary-50 text-primary-700 border-primary-600' : 'text-gray-700 hover:bg-gray-50 border-transparent hover:border-gray-300' }}">
+                        👤 Mi Perfil
+                    </a>
+                    <a href="{{ path('app_family_identity') }}" class="block px-4 py-3 text-base font-medium border-l-4 {{ currentPage == 'identity' ? 'bg-primary-50 text-primary-700 border-primary-600' : 'text-gray-700 hover:bg-gray-50 border-transparent hover:border-gray-300' }}">
+                        🪪 Documento de Identidad
+                    </a>
+                    <a href="{{ path('app_family_messages') }}" class="block px-4 py-3 text-base font-medium border-l-4 {{ currentPage == 'messages' ? 'bg-primary-50 text-primary-700 border-primary-600' : 'text-gray-700 hover:bg-gray-50 border-transparent hover:border-gray-300' }}">
+                        💬 Mensajes
+                    </a>
+                    <a href="{{ path('app_family_payments') }}" class="block px-4 py-3 text-base font-medium border-l-4 {{ currentPage == 'payments' ? 'bg-primary-50 text-primary-700 border-primary-600' : 'text-gray-700 hover:bg-gray-50 border-transparent hover:border-gray-300' }}">
+                        💳 Mis Pagos
+                    </a>
+                </nav>
+            </aside>
+
+            <!-- Main content -->
+            <main class="flex-1 min-w-0">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+</div>
+
+<script>
+    function familyDashboardLayout() {
+        return {
+            toasts: [],
+            mobileMenuOpen: false,
+
+            init() {
+                // Listen for toast events from child components
+                window.addEventListener('show-toast', (event) => {
+                    this.showToast(event.detail.message, event.detail.type);
+                });
+
+                // Close mobile menu on navigation
+                this.$watch('mobileMenuOpen', (value) => {
+                    if (value) {
+                        document.body.style.overflow = 'hidden';
+                    } else {
+                        document.body.style.overflow = '';
+                    }
+                });
+            },
+
+            showToast(message, type = 'info') {
+                if (!this.toasts) {
+                    this.toasts = [];
+                }
+                const toastId = Date.now();
+                const toast = { message, type, show: true, removed: false, id: toastId };
+                this.toasts.push(toast);
+
+                setTimeout(() => {
+                    // Find and update the toast by recreating the array to trigger reactivity
+                    const toastIndex = this.toasts.findIndex(t => t.id === toastId);
+                    if (toastIndex > -1) {
+                        // Create a new array with the updated toast to trigger Alpine reactivity
+                        this.toasts = this.toasts.map(t =>
+                            t.id === toastId ? { ...t, show: false } : t
+                        );
+
+                        // Mark as removed after transition completes
+                        setTimeout(() => {
+                            const toastIndex2 = this.toasts.findIndex(t => t.id === toastId);
+                            if (toastIndex2 > -1) {
+                                this.toasts = this.toasts.map(t =>
+                                    t.id === toastId ? { ...t, removed: true } : t
+                                );
+                            }
+
+                            // Cleanup old toasts periodically
+                            if (this.toasts.length > 20) {
+                                this.toasts = this.toasts.filter(t => !t.removed).slice(-10);
+                            }
+                        }, 500);
+                    }
+                }, 3000);
+            },
+
+            hideToast(toastId) {
+                // Hide toast immediately when clicking the close button
+                this.toasts = this.toasts.map(t =>
+                    t.id === toastId ? { ...t, show: false, removed: true } : t
+                );
+            }
+        }
+    }
+</script>
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({
+            key: "{{ google_places_api_key }}",
+            v: "weekly",
+            language: "es"
+        });
+    </script>
+    {% block page_scripts %}{% endblock %}
+{% endblock %}
+{% endblock %}

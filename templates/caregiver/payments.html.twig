@@ -1,0 +1,237 @@
+{% extends 'caregiver/base_dashboard.html.twig' %}
+
+{% block title %}Mis Pagos - Cuidador{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-900">💰 Mis Pagos</h1>
+    <p class="text-gray-600 mt-1">Seguimiento de tus pagos y transferencias</p>
+</div>
+
+<!-- Explicación del sistema de pagos -->
+<div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
+    <h2 class="text-lg font-bold text-blue-900 mb-4">📊 ¿Cómo funcionan los pagos?</h2>
+
+    <div class="space-y-4">
+        <div class="flex items-start gap-3">
+            <div class="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">1</div>
+            <div>
+                <p class="font-medium text-blue-900">La familia paga a través de Stripe</p>
+                <p class="text-sm text-blue-700">El pago se realiza durante o después de la semana de trabajo</p>
+            </div>
+        </div>
+
+        <div class="flex items-start gap-3">
+            <div class="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">2</div>
+            <div>
+                <p class="font-medium text-blue-900">Fin de semana de trabajo</p>
+                <p class="text-sm text-blue-700">La semana termina el domingo a las 23:59</p>
+            </div>
+        </div>
+
+        <div class="flex items-start gap-3">
+            <div class="flex-shrink-0 w-8 h-8 bg-amber-600 text-white rounded-full flex items-center justify-center font-bold">3</div>
+            <div>
+                <p class="font-medium text-blue-900">Período de reclamación (48h)</p>
+                <p class="text-sm text-blue-700">La familia tiene 48 horas después del fin de semana para reportar problemas</p>
+            </div>
+        </div>
+
+        <div class="flex items-start gap-3">
+            <div class="flex-shrink-0 w-8 h-8 bg-orange-600 text-white rounded-full flex items-center justify-center font-bold">4</div>
+            <div>
+                <p class="font-medium text-blue-900">Listo para transferir</p>
+                <p class="text-sm text-blue-700">Después de 48h, tu pago está disponible para ser transferido</p>
+            </div>
+        </div>
+
+        <div class="flex items-start gap-3">
+            <div class="flex-shrink-0 w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center font-bold">5</div>
+            <div>
+                <p class="font-medium text-blue-900">Transferencia a tu cuenta</p>
+                <p class="text-sm text-blue-700">QueridoHijo transfiere el dinero a tu cuenta bancaria (menos 10% de comisión)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 pt-4 border-t border-blue-200">
+        <p class="text-sm text-blue-800">
+            <strong>💡 Nota:</strong> Asegúrate de tener tus <a href="{{ path('app_caregiver_settings') }}" class="underline font-medium">datos bancarios configurados</a> para recibir las transferencias.
+        </p>
+    </div>
+</div>
+
+<!-- Resumen financiero -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Total recibido</p>
+                <p class="text-3xl font-bold text-green-600 mt-1">{{ stats.totalReceived|number_format(2, ',', '.') }}€</p>
+            </div>
+            <div class="p-3 bg-green-100 rounded-full">
+                <svg class="w-8 h-8 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+            </div>
+        </div>
+        <p class="text-xs text-gray-500 mt-2">Pagos ya transferidos</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Pendiente de transferir</p>
+                <p class="text-3xl font-bold text-orange-600 mt-1">{{ stats.pending|number_format(2, ',', '.') }}€</p>
+            </div>
+            <div class="p-3 bg-orange-100 rounded-full">
+                <svg class="w-8 h-8 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M8 5a1 1 0 100 2h5.586l-1.293 1.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L13.586 5H8zM12 15a1 1 0 100-2H6.414l1.293-1.293a1 1 0 10-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L6.414 15H12z"/>
+                </svg>
+            </div>
+        </div>
+        <p class="text-xs text-gray-500 mt-2">Listos para transferir</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">En período reclamación</p>
+                <p class="text-3xl font-bold text-amber-600 mt-1">{{ stats.inClaim|number_format(2, ',', '.') }}€</p>
+            </div>
+            <div class="p-3 bg-amber-100 rounded-full">
+                <svg class="w-8 h-8 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                </svg>
+            </div>
+        </div>
+        <p class="text-xs text-gray-500 mt-2">Esperando 48h</p>
+    </div>
+</div>
+
+<!-- Historial de pagos -->
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900">Historial de pagos</h2>
+    </div>
+
+    {% if payments|length > 0 %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Fecha / Familia
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Semana de trabajo
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Horas
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Tu parte
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Estado
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Transferencia
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for payment in payments %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4">
+                                <div class="text-sm font-medium text-gray-900">
+                                    {{ payment.family.firstName }} {{ payment.family.lastName }}
+                                </div>
+                                <div class="text-xs text-gray-500">
+                                    Pagado: {{ payment.completedAt|date('d/m/Y H:i') }}
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {% if payment.workSchedule %}
+                                    <div class="text-sm text-gray-900">
+                                        {{ payment.workSchedule.startDate|date('d/m/Y') }}
+                                    </div>
+                                    <div class="text-xs text-gray-500">
+                                        Semana terminada
+                                    </div>
+                                {% else %}
+                                    <span class="text-gray-400">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">
+                                    {{ payment.metadata.total_hours ?? '-' }}h
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-bold text-gray-900">
+                                    {{ payment.caregiverAmount }}€
+                                </div>
+                                <div class="text-xs text-gray-500">
+                                    (90% del total)
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {% if payment.status == 'completed' %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        ✓ Pagado
+                                    </span>
+                                {% elseif payment.status == 'pending' %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                        ⏳ Pendiente
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {% if payment.transferredToCaregiver %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800">
+                                        ✓ Transferido
+                                    </span>
+                                    {% if payment.transferredAt %}
+                                        <div class="text-xs text-gray-500 mt-1">
+                                            {{ payment.transferredAt|date('d/m/Y') }}
+                                        </div>
+                                    {% endif %}
+                                {% elseif payment.isEligibleForTransfer() %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                                        🔄 Por transferir
+                                    </span>
+                                {% elseif payment.isInClaimPeriod() %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+                                        ⏳ 48h reclamación
+                                    </span>
+                                    {% if payment.workSchedule %}
+                                        {% set claimEnd = payment.workSchedule.getClaimPeriodEndDate() %}
+                                        <div class="text-xs text-gray-500 mt-1">
+                                            Hasta {{ claimEnd|date('d/m H:i') }}
+                                        </div>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-gray-400">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="p-12 text-center">
+            <div class="text-6xl mb-4">💰</div>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">Aún no tienes pagos</h3>
+            <p class="text-gray-600 mb-6">
+                Cuando una familia pague por tu trabajo, aparecerá aquí.
+            </p>
+            <a href="{{ path('app_caregiver_families') }}"
+               class="inline-block px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 font-medium">
+                Ver mis familias
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

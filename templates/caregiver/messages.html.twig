@@ -1,0 +1,227 @@
+{% extends 'caregiver/base_dashboard.html.twig' %}
+
+{% block title %}Mensajes - Cuidador{% endblock %}
+
+{% block content %}
+<div class="mb-6" x-data="caregiverMessages()">
+    <h1 class="text-3xl font-bold text-gray-900">💬 Mensajes</h1>
+    <p class="text-gray-600 mt-1">Conversaciones con las familias</p>
+
+    <div class="mt-6 flex gap-6 h-[600px]">
+        <!-- Lista de conversaciones -->
+        <div class="w-80 flex-shrink-0 bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col">
+            <div class="p-4 border-b border-gray-200 flex-shrink-0">
+                <h2 class="font-semibold text-gray-900">Conversaciones</h2>
+            </div>
+            <div class="divide-y divide-gray-200 overflow-y-auto flex-1">
+                {% if conversations|length > 0 %}
+                    {% for conversation in conversations %}
+                    <div @click="selectConversation({{ conversation.user.id }})"
+                         :class="selectedUserId === {{ conversation.user.id }} ? 'bg-primary-50' : 'hover:bg-gray-50'"
+                         class="p-4 cursor-pointer transition">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1 min-w-0">
+                                <div class="font-semibold text-gray-900 truncate">
+                                    {{ conversation.user.firstName }} {{ conversation.user.lastName }}
+                                    {% if conversation.unreadCount > 0 %}
+                                    <span class="ml-2 inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-primary-600 rounded-full">
+                                        {{ conversation.unreadCount }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                <div class="text-sm text-gray-600 mt-1 line-clamp-2">
+                                    {% if conversation.lastMessage.isSystemMessage %}
+                                        <span class="text-primary-600">📅 Solicitud de reunión</span>
+                                    {% else %}
+                                        {{ conversation.lastMessage.content|slice(0, 60) }}...
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="text-xs text-gray-500 ml-2 flex-shrink-0">
+                                {{ conversation.lastMessage.createdAt|date('d/m') }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="p-8 text-center text-gray-500">
+                        <div class="text-4xl mb-2">💬</div>
+                        <p>No tienes mensajes aún</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Zone de conversation -->
+        <div class="flex-1 bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col min-w-0">
+            <template x-if="!selectedUserId">
+                <div class="flex-1 flex items-center justify-center text-gray-500">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">💬</div>
+                        <p class="text-lg">Selecciona una conversación</p>
+                    </div>
+                </div>
+            </template>
+
+            <template x-if="selectedUserId">
+                <div class="flex flex-col h-full min-h-0">
+                    <!-- Header de la conversation -->
+                    <div class="p-4 border-b border-gray-200 flex-shrink-0">
+                        <h3 class="font-semibold text-gray-900" x-text="selectedUserName"></h3>
+                    </div>
+
+                    <!-- Messages -->
+                    <div class="flex-1 overflow-y-auto p-4 space-y-4 min-h-0" x-ref="messagesContainer">
+                        <template x-for="message in currentMessages" :key="message.id">
+                            <div :class="message.senderId === {{ app.user.id }} ? 'flex justify-end' : 'flex justify-start'">
+                                <div :class="message.isSystemMessage ? 'w-full' : 'max-w-[75%]'">
+                                    <template x-if="message.isSystemMessage">
+                                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                            <div class="text-sm text-gray-800" style="white-space: pre-wrap;" x-text="message.content"></div>
+                                        </div>
+                                    </template>
+                                    <template x-if="!message.isSystemMessage">
+                                        <div>
+                                            <div :class="message.senderId === {{ app.user.id }} ? 'bg-primary-600 text-white' : 'bg-gray-100 text-gray-900'"
+                                                 class="rounded-lg px-4 py-2 break-words">
+                                                <div style="white-space: pre-wrap;" x-text="message.content"></div>
+                                            </div>
+                                            <div class="text-xs text-gray-500 mt-1"
+                                                 :class="message.senderId === {{ app.user.id }} ? 'text-right' : 'text-left'"
+                                                 x-text="formatTime(message.createdAt)">
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Formulaire d'envoi -->
+                    <div class="p-4 border-t border-gray-200 flex-shrink-0">
+                        <div class="flex gap-2">
+                            <textarea x-model="newMessage"
+                                      @keydown.enter.prevent="if (!$event.shiftKey) sendMessage()"
+                                      rows="2"
+                                      placeholder="Escribe tu mensaje..."
+                                      class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 resize-none text-sm"></textarea>
+                            <button type="button"
+                                    @click="sendMessage()"
+                                    :disabled="!newMessage.trim() || sending"
+                                    class="px-4 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm h-fit self-end">
+                                <span x-show="!sending">Enviar</span>
+                                <span x-show="sending">...</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+</div>
+
+<script>
+function caregiverMessages() {
+    return {
+        selectedUserId: null,
+        selectedUserName: '',
+        currentMessages: [],
+        newMessage: '',
+        sending: false,
+
+        init() {
+            // Auto-select conversation from flash message
+            {% set userIdFlash = app.flashes('select_user_id') %}
+            {% if userIdFlash|length > 0 %}
+            const userId = {{ userIdFlash[0] }};
+            console.log('Flash userId:', userId);
+            this.$nextTick(() => {
+                this.selectConversation(userId);
+            });
+            {% endif %}
+        },
+
+        async selectConversation(userId) {
+            this.selectedUserId = userId;
+
+            // Trouver le nom de l'utilisateur
+            const conversation = {{ conversations|json_encode|raw }}.find(c => c.user.id === userId);
+            if (conversation) {
+                this.selectedUserName = `${conversation.user.firstName} ${conversation.user.lastName}`;
+            }
+
+            // Charger les messages
+            await this.loadMessages(userId);
+        },
+
+        async loadMessages(userId) {
+            try {
+                const response = await fetch(`/api/messages/conversation/${userId}`);
+                if (!response.ok) throw new Error('Error al cargar mensajes');
+                this.currentMessages = await response.json();
+
+                // Scroll vers le bas
+                this.$nextTick(() => {
+                    const container = this.$refs.messagesContainer;
+                    if (container) {
+                        container.scrollTop = container.scrollHeight;
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading messages:', error);
+            }
+        },
+
+        async sendMessage() {
+            if (!this.newMessage.trim() || this.sending) return;
+
+            this.sending = true;
+            try {
+                const response = await fetch('/api/messages/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        receiverId: this.selectedUserId,
+                        content: this.newMessage.trim()
+                    })
+                });
+
+                if (!response.ok) throw new Error('Error al enviar mensaje');
+
+                const result = await response.json();
+                this.currentMessages.push(result.message);
+                this.newMessage = '';
+
+                // Scroll vers le bas
+                this.$nextTick(() => {
+                    const container = this.$refs.messagesContainer;
+                    if (container) {
+                        container.scrollTop = container.scrollHeight;
+                    }
+                });
+            } catch (error) {
+                console.error('Error sending message:', error);
+                window.dispatchEvent(new CustomEvent('show-toast', {
+                    detail: {
+                        message: 'Error al enviar el mensaje',
+                        type: 'error'
+                    }
+                }));
+            } finally {
+                this.sending = false;
+            }
+        },
+
+        formatTime(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleString('es-ES', {
+                day: '2-digit',
+                month: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+    };
+}
+</script>
+{% endblock %}
